@@ -1,7 +1,46 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-29T16:02:51.861Z",
+  "updatedAt": "2026-11-29T16:38:40.484Z",
   "runs": [
+    {
+      "runId": 46285127521,
+      "workflowName": "Secret scan",
+      "workflowUrl": "https://github.com/duikindiesee/citylife/actions/runs/46285127521",
+      "event": "pull_request",
+      "branch": "devmain",
+      "sha": "8e48bef19ba12df5eeb5664ad0a93c061b7375fe",
+      "commitUrl": "https://github.com/duikindiesee/citylife/commit/8e48bef19ba12df5eeb5664ad0a93c061b7375fe",
+      "pullRequestNumbers": "#585",
+      "pullRequestUrl": "https://github.com/duikindiesee/citylife/pull/585",
+      "pullRequests": [
+        {
+          "number": 585,
+          "url": "https://github.com/duikindiesee/citylife/pull/585"
+        }
+      ],
+      "status": "completed",
+      "conclusion": "success",
+      "startedAt": "2026-11-29T16:38:12Z",
+      "completedAt": "2026-11-29T16:38:27Z",
+      "durationSeconds": 15,
+      "runnerSummary": "GitHub Actions 1000013686",
+      "jobs": [
+        {
+          "id": 141415908592,
+          "name": "Gitleaks full-history scan",
+          "status": "completed",
+          "conclusion": "success",
+          "runnerName": "GitHub Actions 1000013686",
+          "runnerGroup": "GitHub Actions",
+          "runnerLabels": [
+            "ubuntu-24.04"
+          ],
+          "startedAt": "2026-11-29T16:38:16Z",
+          "completedAt": "2026-11-29T16:38:26Z",
+          "durationSeconds": 10
+        }
+      ]
+    },
     {
       "runId": 46277118615,
       "workflowName": "Docker",
@@ -13329,30 +13368,6 @@
           "durationSeconds": 8
         }
       ]
-    },
-    {
-      "runId": 38599340222,
-      "workflowName": "CI",
-      "workflowUrl": "https://github.com/duikindiesee/citylife/actions/runs/38599340222",
-      "event": "pull_request",
-      "branch": "feat/client-bus-cookie-compatible-integration",
-      "sha": "364a7c2bd75327560d70d7105af2cc9176426eb3",
-      "commitUrl": "https://github.com/duikindiesee/citylife/commit/364a7c2bd75327560d70d7105af2cc9176426eb3",
-      "pullRequestNumbers": "#567",
-      "pullRequestUrl": "https://github.com/duikindiesee/citylife/pull/567",
-      "pullRequests": [
-        {
-          "number": 567,
-          "url": "https://github.com/duikindiesee/citylife/pull/567"
-        }
-      ],
-      "status": "completed",
-      "conclusion": "cancelled",
-      "startedAt": "2026-10-14T16:35:13Z",
-      "completedAt": "2026-10-14T16:41:04Z",
-      "durationSeconds": 351,
-      "runnerSummary": "No runner assigned",
-      "jobs": []
     }
   ]
 }
