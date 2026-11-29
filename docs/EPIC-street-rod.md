@@ -10,7 +10,7 @@
 
 ### The fantasy
 
-CityLife exists so **two brothers can meet at night, drive to a spot, hang out, and race** — building and tuning their cars Street Rod style. That is the whole point. the operator and his brother meet in the city after dark, drive out to a hilltop, talk, and race the cars they have been quietly making faster. The brother is building a _real_ car in real life; this is the digital version of that ritual — a place to meet, show off the build, and run it.
+CityLife exists so **two brothers can meet at night, drive to a spot, hang out, and race** — building and tuning their cars Street Rod style. That is the whole point. The operator and his brother meet in the city after dark, drive out to a hilltop, talk, and race the cars they have been quietly making faster. The brother is building a _real_ car in real life; this is the digital version of that ritual — a place to meet, show off the build, and run it.
 
 Everything that does not ladder toward **brothers meeting and racing** is a side quest. That is the north-star guardrail (spec 099): if a feature does not move toward the meetup-and-race loop, keep it out of scope.
 

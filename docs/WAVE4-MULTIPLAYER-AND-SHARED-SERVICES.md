@@ -223,7 +223,7 @@ flowchart TB
     Runtime -->|"GET /kooker/api/ledger/me/wallet"| KookerProxy
     LedgerSync -->|"POST /kooker/api/ledger/{wallets,transactions}"| KookerProxy
     Runtime -->|"POST /kooker/api/v1/ai/route/chat"| KookerProxy
-    Runtime -->|"GET/POST /kooker/api/v1/social/profiles"| KookerProxy
+    Runtime -->|"GET/PUT /kooker/api/v1/social/profiles"| KookerProxy
 
     NginxBFF -->|"Rewrite /browser-ws + Host citylife-ws.internal (strip Authorization)"| CityLifeSrv
     KookerProxy -->|"Proxy to KOOKER_GATEWAY"| AuthSvc

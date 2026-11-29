@@ -107,10 +107,7 @@ function extractLinks(markdown) {
     while (pos < stripped.length) {
       const openBracket = stripped.indexOf("[", pos);
       if (openBracket === -1) break;
-      if (openBracket > 0 && stripped[openBracket - 1] === "!") {
-        pos = openBracket + 1;
-        continue;
-      }
+      const isImage = openBracket > 0 && stripped[openBracket - 1] === "!";
       const closeBracket = stripped.indexOf("]", openBracket + 1);
       if (closeBracket === -1) break;
 
@@ -153,7 +150,7 @@ function extractLinks(markdown) {
       }
 
       if (target) {
-        results.push({ line: idx + 1, target });
+        results.push({ line: idx + 1, target, isImage });
       }
       pos = endParen + 1;
     }
@@ -293,10 +290,10 @@ async function main() {
     linksByFile.set(absPath, extractLinks(content));
   }
 
-  // 1. Validate relative links and heading anchors
+  // 1. Validate relative links, image targets, and heading anchors
   for (const absPath of mdFiles) {
     const relFromRepo = toPosix(path.relative(repoRoot, absPath));
-    for (const { line, target } of linksByFile.get(absPath)) {
+    for (const { line, target, isImage } of linksByFile.get(absPath)) {
       if (/^(https?:|mailto:|tel:|data:)/i.test(target)) continue;
       if (/^file:\/\//i.test(target)) {
         errors.push(`${relFromRepo}:${line}: disallowed file:// URI (${target})`);
@@ -319,12 +316,15 @@ async function main() {
           : path.resolve(path.dirname(absPath), cleanPath);
 
         if (!fs.existsSync(resolvedTarget)) {
-          errors.push(`${relFromRepo}:${line}: broken relative link (${target})`);
+          errors.push(`${relFromRepo}:${line}: broken ${isImage ? "image" : "relative"} link (${target})`);
           continue;
         }
+      } else if (isImage) {
+        errors.push(`${relFromRepo}:${line}: broken image link (${target})`);
+        continue;
       }
 
-      if (rawAnchor) {
+      if (rawAnchor && !isImage) {
         let anchorTargetFile = resolvedTarget;
         if (fs.statSync(anchorTargetFile).isDirectory()) {
           anchorTargetFile = path.join(anchorTargetFile, "README.md");
@@ -344,10 +344,13 @@ async function main() {
     errors.push("docs/README.md is missing");
   } else {
     const docsTargets = new Set(
-      linksByFile.get(docsReadme).map((l) => {
-        const p = l.target.split("#")[0];
-        return p ? path.resolve(path.dirname(docsReadme), decodeURIComponent(p)) : "";
-      }),
+      linksByFile
+        .get(docsReadme)
+        .filter((l) => !l.isImage)
+        .map((l) => {
+          const p = l.target.split("#")[0];
+          return p ? path.resolve(path.dirname(docsReadme), decodeURIComponent(p)) : "";
+        }),
     );
     if (!docsTargets.has(specsReadme)) {
       errors.push("docs/README.md must link specs/README.md");
@@ -366,10 +369,13 @@ async function main() {
     errors.push("docs/specs/README.md is missing");
   } else {
     const specsTargets = new Set(
-      linksByFile.get(specsReadme).map((l) => {
-        const p = l.target.split("#")[0];
-        return p ? path.resolve(path.dirname(specsReadme), decodeURIComponent(p)) : "";
-      }),
+      linksByFile
+        .get(specsReadme)
+        .filter((l) => !l.isImage)
+        .map((l) => {
+          const p = l.target.split("#")[0];
+          return p ? path.resolve(path.dirname(specsReadme), decodeURIComponent(p)) : "";
+        }),
     );
     for (const absPath of mdFiles) {
       const rel = toPosix(path.relative(repoRoot, absPath));

@@ -11,7 +11,7 @@
 
 ## 1. Executive Summary
 
-On 2026-09-30, operator the operator confirmed that `citylife.example.invalid` is **PRODUCTION**, regardless of its internal `develop` environment directory pathing or GitOps overlay naming.
+On 2026-09-30, the operator confirmed that `citylife.example.invalid` is **PRODUCTION**, regardless of its internal `develop` environment directory pathing or GitOps overlay naming.
 
 A handoff dispatch in repository `duikindiesee/kooker-bot-constitution` (commit `0c5c05bc96a39cb0353d76ee3dbc3efb364e2f05` at 14:10:59 SAST) reported that during visual authoring, a compiled production bundle (`dist/`) was copied directly into `/usr/share/nginx/html` of cluster pod `citylife-6f4dc6fdc9-bf5bm` via SSH/kubectl for visual verification.
 

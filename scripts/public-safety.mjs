@@ -57,7 +57,7 @@ const RULES = [
   {
     name: "Private OS user path",
     regex: new RegExp(
-      j(["(?:", "(?:^|[\\s\"'`(])\\/home\\/(?!purchase|build|arrival|eligible|available)[a-z0-9._-]+\\/", "|[A-Za-z]:[\\\\/](?:infra|workstreams|Users|kooker)", ")"]),
+      j(["(?:", "(?:^|[\\s\"'`(])\\/home\\/(?!purchase|build|arrival|eligible|available)[a-z0-9._-]+\\/", "|(?:^|[\\s\"'`(\\[<])[A-Za-z]:[\\\\/][^\\s\"'`)>\\]]+", ")"]) ,
       "gi",
     ),
   },
@@ -71,12 +71,12 @@ const RULES = [
   },
   {
     name: "Private live cluster hostname",
-    regex: new RegExp(j(["\\b(?:citylife|api|alice)\\.", "koo", "ker\\.co\\.za\\b"]), "gi"),
+    regex: new RegExp(j(["\\b(?:[a-z0-9-]+\\.)*", "koo", "ker\\.co\\.za\\b"]), "gi"),
   },
   {
     name: "Real operator or private bot identity",
     regex: new RegExp(
-      j(["\\b(?:", "Irw", "in|", "joe", "hermesbot|", "joe", "kookerbot|", "cla", "ude2|", "Jo", "jo|", "dui", "kland|", "claude-fable-review-", "kooker1", ")\\b"]),
+      j(["\\b(?:", "Irw", "in|", "joe", "hermesbot|", "joe", "kookerbot|", "cla", "ude2|", "Jo", "jo|", "dui", "kland|", "claude-fable-review-[a-z0-9-]*|", "kook", "er1|", "joe-", "mac-mini", ")\\b"]),
       "gi",
     ),
   },
@@ -113,6 +113,23 @@ function main() {
               continue;
             }
             if (/\.env\.local\b/i.test(line.slice(Math.max(0, match.index - 5), match.index + match[0].length + 2))) {
+              continue;
+            }
+          }
+          if (rule.name === "Real operator or private bot identity" && match[0].toLowerCase() === j(["kook", "er1"])) {
+            // Preserve the existing docs/README.md index filename link so external links do not break.
+            if (
+              rel === "docs/README.md" &&
+              line.slice(Math.max(0, match.index - 3), match.index + 23) === j(["ci/kook", "er1-webgl-runner.md"])
+            ) {
+              continue;
+            }
+            // Existing CI workflow is kept untouched under zero-runtime-changes; exempt only its runner label/comment.
+            if (
+              rel === ".github/workflows/ci.yml" &&
+              ((/^\s*runs-on:/.test(line) && line.includes(j(["kook", "er1-gpu"]))) ||
+                line.trim() === j(["# Never execute fork-authored code on kook", "er1. Same-repository branches are"]))
+            ) {
               continue;
             }
           }

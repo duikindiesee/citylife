@@ -237,4 +237,4 @@ This task record documents the investigation, root causes, implementation fixes,
   - `POST /api/swarm/workstreams/tasks` returns `HTTP 403 Forbidden` for automated bot actors due to lack of `FLEET_ADMIN` role.
 - **Supported Operator Write Path:**
   - Authoritative Task API records must be updated via user JWT authenticated with `FLEET_ADMIN` role through `kooker-web` (`/workstreams`) or operator CLI.
-  - Local repository records in `docs/tasks/` remain the durable source of truth until synchronized by operator the operator.
+  - Local repository records in `docs/tasks/` remain the durable source of truth until synchronized by the operator.

@@ -85,14 +85,17 @@ See [`docs/WAVE4-MULTIPLAYER-AND-SHARED-SERVICES.md`](docs/WAVE4-MULTIPLAYER-AND
 ```mermaid
 flowchart TB
     SPA["CityLife SPA (AuthGate -> StarterWorldGate seed-4242 -> ColonyApp)"]
-    BFF["Vite :5188 / Nginx :80 BFF (/api/v1/citylife/{auth/cookie,auth/clear,ws})"]
+    Vite["Vite Dev :5188 (/api/v1/citylife/*, /ws -> 127.0.0.1:9010)"]
+    Nginx["Nginx Prod :80 BFF (/api/v1/citylife/{auth/cookie,auth/clear,ws})"]
     GW["Gateway Proxy (/kooker/* -> KOOKER_GATEWAY)"]
-    Srv["citylife-server (/api/v1/citylife/browser-ws)"]
+    Srv["citylife-server (local :9010 or upstream /browser-ws)"]
     Shared["Kooker Services (auth, user, ledger, ai, social)"]
 
-    SPA -->|"HttpOnly cookie + queryless WS"| BFF
+    SPA -->|"Dev: cookie + WS"| Vite
+    SPA -->|"Prod: cookie + queryless WS"| Nginx
     SPA -->|"Bearer JWT API calls"| GW
-    BFF -->|"Host citylife-ws.internal"| Srv
+    Vite -->|"Direct proxy to 127.0.0.1:9010"| Srv
+    Nginx -->|"KOOKER_GATEWAY + /browser-ws + Host citylife-ws.internal"| Srv
     GW --> Shared
 ```
 

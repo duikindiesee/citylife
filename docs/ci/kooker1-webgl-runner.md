@@ -21,12 +21,12 @@ branches remain a trusted-contributor lane. The workflow retains read-only
 
 ## Installed runner
 
-- GitHub runner name: `kooker1-citylife-gpu`
+- GitHub runner name: `<self-hosted-webgl-runner>`
 - Repository: `duikindiesee/citylife`
-- Labels: `self-hosted`, `Windows`, `X64`, `citylife-webgl`, `kooker1-gpu`
-- Installation: `C:\actions-runner-citylife`
-- Work directory: `C:\actions-runner-citylife\_work`
-- Hidden launcher: `C:\actions-runner-citylife\run-hidden.vbs`
+- Labels: `self-hosted`, `Windows`, `X64`, `citylife-webgl`, `<gpu-runner-label>` (see `.github/workflows/ci.yml`)
+- Installation: `<runner-root>`
+- Work directory: `<runner-root>\_work`
+- Hidden launcher: `<runner-root>\run-hidden.vbs`
 - Login startup entry:
   `%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup\citylife-github-runner.vbs`
 
@@ -41,14 +41,14 @@ Run these commands from Git Bash. Never save or print the short-lived
 registration token.
 
 ```bash
-cd /c/actions-runner-citylife
+cd <runner-root>
 TOKEN=$(gh api --method POST \
   repos/duikindiesee/citylife/actions/runners/registration-token --jq .token)
 ./config.cmd --unattended --replace \
   --url https://github.com/duikindiesee/citylife \
   --token "$TOKEN" \
-  --name kooker1-citylife-gpu \
-  --labels citylife-webgl,kooker1-gpu \
+  --name <self-hosted-webgl-runner> \
+  --labels citylife-webgl,<gpu-runner-label> \
   --work _work
 unset TOKEN
 ```
@@ -56,7 +56,7 @@ unset TOKEN
 To start it without a visible console:
 
 ```bash
-wscript.exe 'C:\actions-runner-citylife\run-hidden.vbs'
+wscript.exe '<runner-root>\run-hidden.vbs'
 ```
 
 ## Health and GPU checks
@@ -65,7 +65,7 @@ Runner health:
 
 ```bash
 gh api repos/duikindiesee/citylife/actions/runners \
-  --jq '.runners[] | select(.name=="kooker1-citylife-gpu") |
+  --jq '.runners[] | select(.name=="<self-hosted-webgl-runner>") |
         {name,status,busy,labels:[.labels[].name]}'
 ```
 
@@ -75,7 +75,7 @@ Chromium with `--enable-gpu`, `--ignore-gpu-blocklist`, and
 `Direct3D11`, not `SwiftShader`.
 
 If the runner is offline, confirm the runner account is logged in, check
-`C:\actions-runner-citylife\_diag`, and rerun the hidden launcher. If a stale
+`<runner-root>\_diag`, and rerun the hidden launcher. If a stale
 listener remains, stop that listener before relaunching; never run two listeners
 from the same runner directory.
 
@@ -85,7 +85,7 @@ Delete the login startup VBS, stop `Runner.Listener.exe`, then remove the runner
 configuration with a fresh removal token:
 
 ```bash
-cd /c/actions-runner-citylife
+cd <runner-root>
 TOKEN=$(gh api --method POST \
   repos/duikindiesee/citylife/actions/runners/remove-token --jq .token)
 ./config.cmd remove --unattended --token "$TOKEN"

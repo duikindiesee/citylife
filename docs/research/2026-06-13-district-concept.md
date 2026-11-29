@@ -2,7 +2,7 @@
 
 Operator-supplied concept render (operator, 2026-06-13). This is the look CityLife is steering toward:
 the whole city as a glowing island that sits **on a phone/tablet** at sunset over the ocean — the
-literal "the city runs inside Joe's Mac Mini" framing (see [[project_citylife]]). Pin it as the
+literal "the city runs inside the operator workstation" framing (see [[project_citylife]]). Pin it as the
 reference for the builder visuals and the commercial vibrancy work.
 
 ## What the render shows
