@@ -53,18 +53,23 @@ const RULES = [
   {
     name: "Private macOS /Users path",
     // Case-sensitive so API paths like /users/me are not flagged
-    regex: /\/Users\/[A-Za-z0-9._-]+/g,
+    regex: /(?<![A-Za-z0-9._\/-])\/Users\/(?!example(?=$|[\/\s`"'),;:*\]}>!?]))[A-Za-z0-9._-]+(?:\/|$|(?=[\s`"'),;:*\]}>!?]))/g,
   },
   {
     name: "Private OS user path",
     regex: new RegExp(
-      j(["(?:", "(?:^|[\\s\"'`(])\\/home\\/(?!purchase|build|arrival|eligible|available)[a-z0-9._-]+\\/", "|(?:^|[\\s\"'`(\\[<])[A-Za-z]:[\\\\/][^\\s\"'`)>\\]]+", ")"]) ,
+      j([
+        "(?:",
+        "(?<![A-Za-z0-9._\\/-])\\/home\\/(?!(?:bot|agent|runner|app|node|nonroot|hermes|purchase|arrival|eligible-neighbourhoods|build|available-plots)(?=$|[\\/\\s`\"'),;:*\\]}>!?]))[A-Za-z0-9._-]+(?:\\/|$|(?=[\\s`\"'),;:*\\]}>!?]))",
+        "|(?:^|[\\s\"'`(\\[<*{!])[A-Za-z]:[\\\\/][^\\s\"'`')>\\]}*!?]+",
+        ")",
+      ]),
       "gi",
     ),
   },
   {
     name: "Disallowed file URI",
-    regex: new RegExp(j(["file:", "\\/\\/\\/?[^\\s`'\"<>\\/][^\\s`'\"<>]*"]), "gi"),
+    regex: new RegExp(j(["file:", "\\/\\/\\/*[^\\s`'\"<>\\/][^\\s`'\"<>]*"]), "gi"),
   },
   {
     name: "Private .local domain/email",
@@ -77,7 +82,7 @@ const RULES = [
   {
     name: "Real operator or private bot identity",
     regex: new RegExp(
-      j(["\\b(?:", "Irw", "in|", "joe", "hermesbot|", "joe", "kookerbot|", "cla", "ude2|", "Jo", "jo|", "dui", "kland|", "claude-fable-review-[a-z0-9-]*|", "kook", "er1|", "joe-", "mac-mini", ")\\b"]),
+      j(["\\b(?:", "Irw", "in(?:_[A-Za-z0-9_]+)?|", "joe", "hermesbot|", "joe", "kookerbot|", "cla", "ude2|", "Jo", "jo|", "dui", "kland|", "claude-fable-review-[a-z0-9-]*|", "kook", "er1|", "joe-", "mac-mini", ")\\b"]),
       "gi",
     ),
   },
@@ -87,7 +92,7 @@ const RULES = [
   },
   {
     name: "Credential or private key material",
-    regex: new RegExp(j(["(?:", "-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|", "(?:ghp_|github_pat_|gho_|ghs_|glpat-|sk-[A-Za-z0-9]|xox[baprs]-|AKIA[0-9A-Z]{16})[A-Za-z0-9_-]{8,}|", "AIza[0-9A-Za-z_-]{20,}", ")"]), "g"),
+    regex: new RegExp(j(["(?:", "-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|", "(?:ghp_|github_pat_|gho_|ghs_|ghu_|glpat-|sk-[A-Za-z0-9]|xox[baprs]-)[A-Za-z0-9_-]{8,}|", "AKIA[0-9A-Z]{16}|", "AIza[0-9A-Za-z_-]{20,}", ")"]), "g"),
   },
   {
     name: "Authorization header literal",
@@ -95,21 +100,196 @@ const RULES = [
   },
 ];
 
+
+const ALLOWLIST_BLOCK_DECL_RE =
+  /^\s*(?:(?:export\s+)?(?:const|let|var)\s+)?[A-Za-z0-9_]*(?:allowlist|allowed(?:[A-Za-z0-9_]*(?:email|domain|host|local|fixture)s?))\s*[:=]\s*(?:new\s+(?:Set|Map)\s*\(|\[)/i;
+
+const REGEX_PRECEDING_KEYWORDS = new Set([
+  'return', 'throw', 'case', 'delete', 'void', 'typeof',
+  'in', 'instanceof', 'new', 'else', 'do', 'yield', 'await', 'of',
+]);
+
+function isValidAfterRegexEnd(line, end) {
+  const rest = line.slice(end);
+  if (!rest) return true;
+  if (/^[A-Za-z0-9_$]/.test(rest)) return false;
+  return /^\s*(?:$|[,;\])}.?:&|=!+\-*\/%<>^~]|\/\/|\/\*|\b(?:in|instanceof|as|satisfies)\b)/.test(rest);
+}
+
+function scanRegexLiteralEnd(line, slashIdx) {
+  let j = slashIdx + 1;
+  let inCharClass = false;
+  while (j < line.length) {
+    const ch = line[j];
+    if (ch === '\\') { j += 2; continue; }
+    if (ch === '[') { inCharClass = true; j += 1; continue; }
+    if (ch === ']' && inCharClass) { inCharClass = false; j += 1; continue; }
+    if (ch === '/' && !inCharClass) {
+      if (j === slashIdx + 1) break;
+      let end = j + 1;
+      while (end < line.length && /[dgimsuvy]/i.test(line[end])) end += 1;
+      if (isValidAfterRegexEnd(line, end)) return end;
+      break;
+    }
+    j += 1;
+  }
+  j = slashIdx + 1;
+  while (j < line.length) {
+    const ch = line[j];
+    if (ch === '\\') { j += 2; continue; }
+    if (ch === '/') {
+      if (j === slashIdx + 1) return -1;
+      let end = j + 1;
+      while (end < line.length && /[dgimsuvy]/i.test(line[end])) end += 1;
+      if (isValidAfterRegexEnd(line, end)) return end;
+      return -1;
+    }
+    j += 1;
+  }
+  return -1;
+}
+
+function scanQuotedEnd(line, quoteIdx, quoteChar) {
+  let j = quoteIdx + 1;
+  while (j < line.length) {
+    if (line[j] === '\\') { j += 2; continue; }
+    if (line[j] === quoteChar) return j + 1;
+    j += 1;
+  }
+  return line.length;
+}
+
+function processDetectorLine(line, state = {}) {
+  let delta = 0;
+  let out = '';
+  let i = 0;
+  let regexAllowed = true;
+  let inBlockComment = Boolean(state.inBlockComment);
+  let regExpParenDepth = Number(state.regExpParenDepth || 0);
+
+  while (i < line.length) {
+    if (inBlockComment) {
+      const closeIdx = line.indexOf('*/', i);
+      if (closeIdx === -1) { out += line.slice(i); break; }
+      out += line.slice(i, closeIdx + 2);
+      i = closeIdx + 2;
+      inBlockComment = false;
+      continue;
+    }
+    if (regExpParenDepth > 0) {
+      const c = line[i];
+      if (c === '/' && line[i + 1] === '/') { out += line.slice(i); break; }
+      if (c === '/' && line[i + 1] === '*') {
+        const closeIdx = line.indexOf('*/', i + 2);
+        if (closeIdx === -1) { out += line.slice(i); inBlockComment = true; break; }
+        out += line.slice(i, closeIdx + 2);
+        i = closeIdx + 2;
+        continue;
+      }
+      if (c === '"' || c === "'" || c === "`") { i = scanQuotedEnd(line, i, c); continue; }
+      if (c === '(') regExpParenDepth += 1;
+      else if (c === ')') {
+        regExpParenDepth -= 1;
+        if (regExpParenDepth === 0) { out += ')'; regexAllowed = false; i += 1; continue; }
+      }
+      i += 1;
+      continue;
+    }
+    const ch = line[i];
+    if (/\s/.test(ch)) { out += ch; i += 1; continue; }
+    if (ch === '/' && line[i + 1] === '/') { out += line.slice(i); break; }
+    if (ch === '/' && line[i + 1] === '*') {
+      const closeIdx = line.indexOf('*/', i + 2);
+      if (closeIdx === -1) { out += line.slice(i); inBlockComment = true; break; }
+      out += line.slice(i, closeIdx + 2);
+      i = closeIdx + 2;
+      continue;
+    }
+    if (ch === '"' || ch === "'" || ch === "`") {
+      const end = scanQuotedEnd(line, i, ch);
+      const lit = line.slice(i, end);
+      out += /^(['"])env\.local\1$/i.test(lit) ? '""' : lit;
+      i = end;
+      regexAllowed = false;
+      continue;
+    }
+    if (ch === '/' && regexAllowed && line[i + 1] !== '/' && line[i + 1] !== '*') {
+      const regexEnd = scanRegexLiteralEnd(line, i);
+      if (regexEnd !== -1) { out += '/'; i = regexEnd; regexAllowed = false; continue; }
+    }
+    if (line.startsWith('new', i) && !/[A-Za-z0-9_$]/.test(line[i - 1] || '') && /^new\s+RegExp\s*\(/.test(line.slice(i))) {
+      const m = line.slice(i).match(/^new\s+RegExp\s*\(/);
+      out += 'new RegExp('; 
+      i += m[0].length;
+      regExpParenDepth = 1;
+      regexAllowed = false;
+      continue;
+    }
+    if (/[A-Za-z_$]/.test(ch)) {
+      let j = i + 1;
+      while (j < line.length && /[A-Za-z0-9_$]/.test(line[j])) j += 1;
+      const ident = line.slice(i, j);
+      out += ident;
+      regexAllowed = REGEX_PRECEDING_KEYWORDS.has(ident);
+      i = j;
+      continue;
+    }
+    if (/[0-9]/.test(ch)) {
+      let j = i + 1;
+      while (j < line.length && /[0-9A-Za-z._]/.test(line[j])) j += 1;
+      out += line.slice(i, j);
+      regexAllowed = false;
+      i = j;
+      continue;
+    }
+    if (ch === '[' || ch === '(') { delta += 1; out += ch; regexAllowed = true; i += 1; continue; }
+    if (ch === ']' || ch === ')') { delta -= 1; out += ch; regexAllowed = false; i += 1; continue; }
+    if ((ch === '+' && line[i + 1] === '+') || (ch === '-' && line[i + 1] === '-')) {
+      out += ch + ch; regexAllowed = false; i += 2; continue;
+    }
+    out += ch;
+    regexAllowed = ch !== '.';
+    i += 1;
+  }
+  return { delta, sanitized: out, inBlockComment, regExpParenDepth };
+}
+
 function main() {
   const files = collectInScopeFiles();
   const violations = [];
 
   for (const absPath of files) {
     const rel = path.relative(repoRoot, absPath).split(path.sep).join("/");
+    const isDetector = rel === "scripts/public-safety.mjs" || rel === "scripts/lint-docs.mjs";
+    let inAllowlistBlock = false;
+    let allowlistBlockDepth = 0;
+    let inBlockComment = false;
+    let regExpParenDepth = 0;
     const lines = fs.readFileSync(absPath, "utf8").split(/\r?\n/);
     for (let i = 0; i < lines.length; i++) {
-      const line = lines[i];
+      const rawLine = lines[i];
+      let line = rawLine;
+      let exemptDomainsInAllowlist = false;
       // Pre-existing runtime UAT guard line explicitly forbidding production gateway URL
-      if (rel === "scripts/arcade-2a-authenticated-uat.mjs" && line.includes("never ") && line.includes("co.za")) {
+      if (rel === "scripts/arcade-2a-authenticated-uat.mjs" && rawLine.includes("never ") && rawLine.includes("co.za")) {
         continue;
       }
-      if (rel === "scripts/public-safety.mjs" || rel === "scripts/lint-docs.mjs") continue;
-      if (rel !== "package-lock.json") {
+      if (isDetector) {
+        const wasInAllowlist = inAllowlistBlock;
+        const proc = processDetectorLine(rawLine, { inBlockComment, regExpParenDepth });
+        inBlockComment = proc.inBlockComment;
+        regExpParenDepth = proc.regExpParenDepth;
+        line = proc.sanitized;
+        if (wasInAllowlist) {
+          exemptDomainsInAllowlist = true;
+          allowlistBlockDepth += proc.delta;
+          if (allowlistBlockDepth <= 0) { inAllowlistBlock = false; allowlistBlockDepth = 0; }
+        } else if (ALLOWLIST_BLOCK_DECL_RE.test(rawLine)) {
+          exemptDomainsInAllowlist = true;
+          if (proc.delta > 0) { inAllowlistBlock = true; allowlistBlockDepth = proc.delta; }
+        }
+      }
+      if (rel !== "package-lock.json" && !exemptDomainsInAllowlist) {
         for (const em of line.matchAll(/[A-Z0-9._%+-]+@([A-Z0-9.-]+\.[A-Z]{2,})/gi)) {
           const dom = em[1].toLowerCase();
           if (!ALLOWED_EMAIL_DOMAINS.has(dom) && !dom.endsWith(".example") && !dom.endsWith(".invalid")) {
@@ -121,7 +301,11 @@ function main() {
         rule.regex.lastIndex = 0;
         let match;
         while ((match = rule.regex.exec(line)) !== null) {
+          if (rule.name === "Disallowed file URI" && /^file:\/\/\/android_asset\//i.test(match[0])) {
+            continue;
+          }
           if (rule.name === "Private .local domain/email") {
+            if (exemptDomainsInAllowlist) continue;
             const val = match[0].toLowerCase();
             if (val.endsWith(".svc.cluster.local") || val === "svc.cluster.local") {
               continue;
