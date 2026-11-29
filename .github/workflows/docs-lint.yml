@@ -1,0 +1,34 @@
+name: Docs Lint & Public Safety
+
+on:
+  pull_request:
+    branches: [main, devmain]
+  push:
+    branches: [main, devmain]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  docs-lint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Install Mermaid 11.17.2 and JSDOM in scratch dir
+        run: npm install --prefix /tmp/mermaid-lint --no-save mermaid@11.17.2 jsdom
+
+      - name: Validate docs, links, indexes, and Mermaid diagrams
+        env:
+          MERMAID_NODE_MODULES: /tmp/mermaid-lint/node_modules
+        run: node scripts/lint-docs.mjs --require-mermaid
+
+      - name: Run public-safety scan
+        run: node scripts/public-safety.mjs

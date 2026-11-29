@@ -1,7 +1,7 @@
 # Spec 079 — Commercial plots and shops
 
 - status: building (P0 done 2026-06-13)
-- proposed-by: irwin (operator directive) + claude (architect, commerce + bot-computers design workflow)
+- proposed-by: operator (operator directive) + claude (architect, commerce + bot-computers design workflow)
 - date: 2026-06-10
 - depends-on: 075 (citizen accounts + owned Hermes), 076 (bot login + homesteads), 077 (bot house builder)
 - siblings: 080 (bot workstations — the storefront site's intranet home), 081 (ad boards)

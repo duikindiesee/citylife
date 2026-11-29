@@ -1,7 +1,7 @@
 # Spec 088 — House-builder expansion: multi-level, furniture, inventory, marketplace
 
 - status: building
-- proposed-by: irwin (operator /loop directive 2026-06-21: expand the house builder and "what is
+- proposed-by: operator (operator /loop directive 2026-06-21: expand the house builder and "what is
   possible to build" — multi-level floor plans, interiors; a furniture shop that designs custom
   furniture and stores virtual items as inventory against players + in their houses; a shop front in
   Kookerbook like a marketplace / classifieds) + claude

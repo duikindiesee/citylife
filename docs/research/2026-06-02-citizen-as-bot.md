@@ -25,7 +25,7 @@ Six things to wire together:
 
 ## What already exists (we extend, we do not rebuild)
 
-- **`kooker-bot-spawner`** (`D:\infra\kooker-bot-spawner\server.js`) — `POST /bots/provision` already
+- **`kooker-bot-spawner`** (`kooker-bot-spawner/server.js`) — `POST /bots/provision` already
   creates a PVC, Secret, Deployment, Service per bot. Hermes is a first-class type. The bot pod is
   already wired to talk inference through `kooker-service-ai.kooker.svc.cluster.local:8088/api/v1/ai/route`
   (the choke point), so rate-limiting, metering and the InferenceInterceptor SPI cover it for free.
@@ -121,7 +121,7 @@ moderation interceptors apply uniformly.
 
 ## Mounted city documentation
 
-A single ConfigMap, `citylife-citizen-docs`, mounted read-only at `/home/agent/.citylife/docs/` in
+A single ConfigMap, `citylife-citizen-docs`, mounted read-only at `/app/.citylife/docs/` in
 every citizen pod, containing:
 
 - `docs/specs/VISUAL-STANDARD.md`
@@ -169,7 +169,7 @@ This connects directly to two standing backlog items:
   `src/colony/bot/firstPersonView.ts` + tests, `src/colony/bot/citizenRoster.ts` + tests, wire into
   `runtime.ts` so the HUD can see them, commit + push, update the routine prompts so the hourly
   loop continues the stack. **No new buildings on the map this slice** — this is plumbing.
-- **Phase B (separate kooker-bot-spawner PR, spawned task brief, joekookerbot merges):** add the
+- **Phase B (separate kooker-bot-spawner PR, spawned task brief, the merge-gate reviewer merges):** add the
   `citylife-citizens` namespace + NetworkPolicy + ConfigMap, accept a `houseId` + `homeXY` +
   `citizenDocsConfigMap` parameter on `POST /bots/provision`, mount the ConfigMap.
 - **Phase C (separate kooker-user PR):** new `CITYLIFE_CITIZEN` role + the per-user fields.

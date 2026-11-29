@@ -2,7 +2,7 @@
 
 # CityLife — Street Rod: The Definitive Epic
 
-> **Canonical home for the whole idea.** This document is the single source of truth for the CityLife "Street Rod" game. If the autonomous cron jobs are cancelled, nothing is lost — everything that has been built, planned, decided, researched, blocked, and questioned lives here. Audience: Irwin (owner) and both dev lanes (the car/garage lane in `D:\infra\claude2\citylife`, and the team-lead world/catalog lane). Specs: 099 (north-star), 096 (garage), 097 (rally point), 087 (road rally), plus supporting 095/085/082/079.
+> **Canonical home for the whole idea.** This document is the single source of truth for the CityLife "Street Rod" game. If the autonomous cron jobs are cancelled, nothing is lost — everything that has been built, planned, decided, researched, blocked, and questioned lives here. Audience: the operator (owner) and both dev lanes (the car/garage lane in `<car-lane-worktree>`, and the team-lead world/catalog lane). Specs: 099 (north-star), 096 (garage), 097 (rally point), 087 (road rally), plus supporting 095/085/082/079.
 
 ---
 
@@ -10,7 +10,7 @@
 
 ### The fantasy
 
-CityLife exists so **two brothers can meet at night, drive to a spot, hang out, and race** — building and tuning their cars Street Rod style. That is the whole point. Irwin and his brother meet in the city after dark, drive out to a hilltop, talk, and race the cars they have been quietly making faster. The brother is building a _real_ car in real life; this is the digital version of that ritual — a place to meet, show off the build, and run it.
+CityLife exists so **two brothers can meet at night, drive to a spot, hang out, and race** — building and tuning their cars Street Rod style. That is the whole point. the operator and his brother meet in the city after dark, drive out to a hilltop, talk, and race the cars they have been quietly making faster. The brother is building a _real_ car in real life; this is the digital version of that ritual — a place to meet, show off the build, and run it.
 
 Everything that does not ladder toward **brothers meeting and racing** is a side quest. That is the north-star guardrail (spec 099): if a feature does not move toward the meetup-and-race loop, keep it out of scope.
 
@@ -37,9 +37,9 @@ The loop is the product. Each turn of it should make the next meet feel differen
 
 The work is split across two dev lanes that **must not edit each other's files**. They converge at exactly two seams.
 
-|          | **Car / Garage lane** (claude2)                                                                                         | **World / Catalog lane** (team-lead)                                                          |
+|          | **Car / Garage lane** (car-lane)                                                                                         | **World / Catalog lane** (team-lead)                                                          |
 | -------- | ----------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| Location | `D:\infra\claude2\citylife`, dev port **5191 only**                                                                     | main CityLife checkout / team-lead domain                                                     |
+| Location | `<car-lane-worktree>`, dev port **5191 only**                                                                     | main CityLife checkout / team-lead domain                                                     |
 | Owns     | garage, car spec, parts, engine upgrades, rally point, racing, car classifieds                                          | world generation, houses, characters, Kookerbook/artifact catalog, storefronts, UI foundation |
 | Files    | `src/colony/car/*`, `src/colony/bot/carPartMarket.ts`, `src/colony/ui/GaragePanel.tsx`, rally placement in `runtime.ts` | `commerce/businesses.ts`, furniture lane, Kookerbook, world spine                             |
 | Branch   | `feat/citylife-garage-cars` (rolling PR #105)                                                                           | own branches                                                                                  |
@@ -149,7 +149,7 @@ The payoff of the whole loop is that the car you tuned is the car you race. The 
 
 ## 6. Voice Comms With Friends (NEW planned pillar)
 
-> **This is a new pillar Irwin wants.** Not built. Design sketch below — the goal is that the brothers can actually _talk_ while they hang at the meetup and during the drive/race, which is the whole emotional point of meeting up at night.
+> **This is a new pillar the operator wants.** Not built. Design sketch below — the goal is that the brothers can actually _talk_ while they hang at the meetup and during the drive/race, which is the whole emotional point of meeting up at night.
 
 ### The pillar
 
@@ -213,7 +213,7 @@ The classifieds board **is** the catalog/Kookerbook surface for cars: car parts 
 
 Every research doc and working plan captured so the research survives the cron jobs.
 
-### Research docs (`D:\infra\claude2\citylife\docs\research\`)
+### Research docs (`docs/research/`)
 
 | File                                           | Summary                                                                                                                                                                                                                                                                         |
 | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -230,7 +230,7 @@ Every research doc and working plan captured so the research survives the cron j
 | `2026-06-09-bot-house-builder.md`              | Fine 4×4×4 micro-voxels with greedy meshing (low-poly silhouettes, not Minecraft blocks); git-diffable text DSL blueprints; bot design-loop with self-inspection + mutation. Houses are data-first, inspectable, mutable.                                                       |
 | `2026-06-13-district-concept.md`               | Operator's visual north star: Joe the Crab at centre (inference mascot); districts as kooker surfaces (builder's yard, cloud compute, night-market commercial, sports, residential with crests); neon commercial vs calm residential teal. Sets the whole visual tone.          |
 
-### Working plans (`D:\infra\claude2\`)
+### Working plans (`<car-lane-plans>/`)
 
 | File                              | Summary                                                                                                                                                                                                                                                                                            |
 | --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -283,7 +283,7 @@ Every research doc and working plan captured so the research survives the cron j
 
 ---
 
-## 10. Open Questions for Irwin
+## 10. Open Questions for the operator
 
 1. **Engine depth** — how deep should engine tuning go? Current model is flat per-part stat deltas (carb, blower, headers). Do you want multi-stage engine builds, displacement/induction choices, tradeoffs (reliability vs power), or keep it arcade-simple?
 2. **Classifieds source** — should the car-part classifieds stay player-to-player only, or also pull from a real Kooker catalog / artifact source (the Kookerbook spine)? Should parts ever bridge to the real kooker-ledger economy?
@@ -312,4 +312,4 @@ Every research doc and working plan captured so the research survives the cron j
 - **Tests:** `tests/openBonnet.test.ts`, `tests/tunePoints.test.ts`, `tests/rallySpur.test.ts`.
 - **Specs:** `docs/specs/096-garage-and-car-customization.md`, `097-rally-point.md` (note: 097 is stale — states R3–R5 as planned, but all shipped on #105), `099` north-star, `087` road rally, `095` world-meets-road, `085` land economy, `082` Kookerbook, `079` commercial plots.
 - **Live verify:** `window.__colony` on dev port **5191** (`jumpToMyHouse`, `openBonnet`, `buyCarPart`, `mountCarPart`, `setCarPaint`, `listCarPartForSale`, `buyCarPartListing`, `goToRallyPoint`, `joinRallyRace`). DOM/panel checks need a cache-bust reload (`location.href=…&cb=`).
-- **Memory:** `C:\Users\kooker\.claude\projects\C--Users-kooker\memory\project_citylife_garage_rally.md`.
+- **Memory:** `<local-agent-memory>/project_citylife_garage_rally.md`.

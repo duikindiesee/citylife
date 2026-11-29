@@ -3,7 +3,7 @@
 - **Asset:** `public/assets/citylife/props/hq-civic-art-pack.glb` — five civic-art
   & landmark props (fountain, statue, obelisk, banner pole, planter bench) for
   the "Landmarks and Civic Art" lane.
-- **Authored by:** Fable (visible Claude Code session `claude-fable-review-kooker1`),
+- **Authored by:** Fable (visible Claude Code session `<local-authoring-session>`),
   2026-07-21.
 - **Generator (single source of truth):** `scripts/generate_hq_civic_art_pack.mjs`
   — a deterministic Node script on the in-repo `three` + `GLTFExporter` pipeline

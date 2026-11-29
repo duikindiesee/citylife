@@ -1,7 +1,7 @@
 # Spec 080 — Bot workstations
 
 - status: proposed
-- proposed-by: irwin (operator directive) + claude (architect, commerce + bot-computers design workflow)
+- proposed-by: operator (operator directive) + claude (architect, commerce + bot-computers design workflow)
 - date: 2026-06-10
 - depends-on: 074/075 (owned Hermes pods via the spawner), 079 (the storefront site — first tenant)
 - note: most slices here are kooker-side PRs in private repos; this spec records the contract the

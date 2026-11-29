@@ -1,7 +1,7 @@
 # Spec 089 — Furniture arrangement: rearrange your house, any time
 
 - status: building
-- proposed-by: irwin (operator /loop directive 2026-06-22: furniture placement after the house is built,
+- proposed-by: operator (operator /loop directive 2026-06-22: furniture placement after the house is built,
   arrangeable whenever the player feels like it) + claude
 - date: 2026-06-22
 - depends-on: 088 (the furniture epic — `item{}` DSL, inventory, place-into-house, marketplace)

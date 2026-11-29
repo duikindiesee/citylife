@@ -1,7 +1,7 @@
 # Spec 075 — the Neighbourhood: buildable lots, voxel homes and demolition
 
 - status: built
-- proposed-by: irwin (operator directive) + claude (build)
+- proposed-by: operator (operator directive) + claude (build)
 - date: 2026-06-05
 - depends-on: 074 (citizen avatars)
 

@@ -13,7 +13,7 @@ The Street Rod north-star vision (Phase 1, Epic Street Rod) calls for players to
 
 ## Acceptance Criteria
 
-1. **Dual Racer Synchronization**: Two human players (e.g. `jamtin@citylife.local` and `jamtin2@citylife.local`) join the same multiplayer session / room code and see each other's vehicles in real-time.
+1. **Dual Racer Synchronization**: Two human players (e.g. `racer-one@citylife.example` and `racer-two@citylife.example`) join the same multiplayer session / room code and see each other's vehicles in real-time.
 2. **Road Surface Alignment**: Remote racers are rendered directly onto the 3D road ribbon and garage apron surfaces with realistic pitch and roll road curvature alignment.
 3. **Player Identity**: A floating 3D nameplate displays each remote racer's username above their vehicle.
 4. **Multiplayer HUD**: A dedicated heads-up display indicates network connectivity status, room code, and online roster of connected peers.

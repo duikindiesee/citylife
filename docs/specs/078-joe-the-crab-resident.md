@@ -1,7 +1,7 @@
 # Spec 078 — Joe the Crab, Founding Resident of Landing One
 
 - status: proposed
-- proposed-by: irwin (operator directive) + claude (architect, from the spec-078 design workflow)
+- proposed-by: operator (operator directive) + claude (architect, from the spec-078 design workflow)
 - date: 2026-06-10
 - depends-on: 074 (citizen avatars), 076 (homesteads + first-person), 077 (bot house builder / blueprint compile + persist)
 

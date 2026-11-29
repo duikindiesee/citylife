@@ -3,7 +3,7 @@
 **Status:** the buy → own → mount → tune loop is built and shipping on the rolling garage PR. Open
 items (own-car rally, wear, the real-ledger mirror, a car-shop plot) are coordination-gated or blocked
 on another lane — see the bottom.
-**Lane:** claude2 / car-and-garage. Pairs with the hilltop Rally Point (spec 097) and the road rally
+**Lane:** car-lane / car-and-garage. Pairs with the hilltop Rally Point (spec 097) and the road rally
 minigame (spec 087, the team's rally lane).
 
 ## Why
