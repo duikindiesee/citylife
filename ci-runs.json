@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-29T15:13:23.527Z",
+  "updatedAt": "2026-11-29T16:01:00.754Z",
   "runs": [
     {
       "runId": 46277118615,
@@ -188,6 +188,85 @@
           "startedAt": "2026-11-29T15:06:55Z",
           "completedAt": "2026-11-29T15:07:07Z",
           "durationSeconds": 12
+        }
+      ]
+    },
+    {
+      "runId": 46276546784,
+      "workflowName": "CI",
+      "workflowUrl": "https://github.com/duikindiesee/citylife/actions/runs/46276546784",
+      "event": "pull_request",
+      "branch": "devmain",
+      "sha": "c3de286ca3c304d138acbab75539cffa79a73dbf",
+      "commitUrl": "https://github.com/duikindiesee/citylife/commit/c3de286ca3c304d138acbab75539cffa79a73dbf",
+      "pullRequestNumbers": "#585",
+      "pullRequestUrl": "https://github.com/duikindiesee/citylife/pull/585",
+      "pullRequests": [
+        {
+          "number": 585,
+          "url": "https://github.com/duikindiesee/citylife/pull/585"
+        }
+      ],
+      "status": "completed",
+      "conclusion": "success",
+      "startedAt": "2026-11-29T15:06:51Z",
+      "completedAt": "2026-11-29T16:00:47Z",
+      "durationSeconds": 3236,
+      "runnerSummary": "kooker2-citylife-cpu-2, kooker1-citylife-gpu",
+      "jobs": [
+        {
+          "id": 141389205837,
+          "name": "unit-and-build",
+          "status": "completed",
+          "conclusion": "success",
+          "runnerName": "kooker2-citylife-cpu-2",
+          "runnerGroup": "Default",
+          "runnerLabels": [
+            "self-hosted",
+            "Windows",
+            "X64",
+            "citylife-cpu",
+            "kooker2-cpu"
+          ],
+          "startedAt": "2026-11-29T15:07:42Z",
+          "completedAt": "2026-11-29T15:26:54Z",
+          "durationSeconds": 1152
+        },
+        {
+          "id": 141389206009,
+          "name": "e2e-browser",
+          "status": "completed",
+          "conclusion": "success",
+          "runnerName": "kooker1-citylife-gpu",
+          "runnerGroup": "Default",
+          "runnerLabels": [
+            "self-hosted",
+            "Windows",
+            "X64",
+            "citylife-webgl",
+            "kooker1-gpu"
+          ],
+          "startedAt": "2026-11-29T15:07:42Z",
+          "completedAt": "2026-11-29T16:00:35Z",
+          "durationSeconds": 3173
+        },
+        {
+          "id": 141404681684,
+          "name": "verify",
+          "status": "completed",
+          "conclusion": "success",
+          "runnerName": "kooker2-citylife-cpu-2",
+          "runnerGroup": "Default",
+          "runnerLabels": [
+            "self-hosted",
+            "Windows",
+            "X64",
+            "citylife-cpu",
+            "kooker2-cpu"
+          ],
+          "startedAt": "2026-11-29T16:00:38Z",
+          "completedAt": "2026-11-29T16:00:46Z",
+          "durationSeconds": 8
         }
       ]
     },
@@ -13236,45 +13315,6 @@
           "startedAt": "2026-10-14T16:35:17Z",
           "completedAt": "2026-10-14T16:35:28Z",
           "durationSeconds": 11
-        }
-      ]
-    },
-    {
-      "runId": 38599339989,
-      "workflowName": "Build CityLife Debug APK",
-      "workflowUrl": "https://github.com/duikindiesee/citylife/actions/runs/38599339989",
-      "event": "pull_request",
-      "branch": "feat/client-bus-cookie-compatible-integration",
-      "sha": "364a7c2bd75327560d70d7105af2cc9176426eb3",
-      "commitUrl": "https://github.com/duikindiesee/citylife/commit/364a7c2bd75327560d70d7105af2cc9176426eb3",
-      "pullRequestNumbers": "#567",
-      "pullRequestUrl": "https://github.com/duikindiesee/citylife/pull/567",
-      "pullRequests": [
-        {
-          "number": 567,
-          "url": "https://github.com/duikindiesee/citylife/pull/567"
-        }
-      ],
-      "status": "completed",
-      "conclusion": "success",
-      "startedAt": "2026-10-14T16:35:13Z",
-      "completedAt": "2026-10-14T16:36:28Z",
-      "durationSeconds": 75,
-      "runnerSummary": "GitHub Actions 1000011211",
-      "jobs": [
-        {
-          "id": 115974209759,
-          "name": "build",
-          "status": "completed",
-          "conclusion": "success",
-          "runnerName": "GitHub Actions 1000011211",
-          "runnerGroup": "GitHub Actions",
-          "runnerLabels": [
-            "ubuntu-latest"
-          ],
-          "startedAt": "2026-10-14T16:35:17Z",
-          "completedAt": "2026-10-14T16:36:26Z",
-          "durationSeconds": 69
         }
       ]
     }
