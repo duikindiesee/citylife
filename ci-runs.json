@@ -1,7 +1,82 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-29T15:07:49.533Z",
+  "updatedAt": "2026-11-29T15:13:20.160Z",
   "runs": [
+    {
+      "runId": 46277112261,
+      "workflowName": "Docker",
+      "workflowUrl": "https://github.com/duikindiesee/citylife/actions/runs/46277112261",
+      "event": "pull_request",
+      "branch": "forge/devmain-picket-fence-starter-garage",
+      "sha": "440a8a0f3f14a35a01dd2dd2a960c443193c9f52",
+      "commitUrl": "https://github.com/duikindiesee/citylife/commit/440a8a0f3f14a35a01dd2dd2a960c443193c9f52",
+      "pullRequestNumbers": "#586",
+      "pullRequestUrl": "https://github.com/duikindiesee/citylife/pull/586",
+      "pullRequests": [
+        {
+          "number": 586,
+          "url": "https://github.com/duikindiesee/citylife/pull/586"
+        }
+      ],
+      "status": "completed",
+      "conclusion": "failure",
+      "startedAt": "2026-11-29T15:12:40Z",
+      "completedAt": "2026-11-29T15:13:11Z",
+      "durationSeconds": 31,
+      "runnerSummary": "GitHub Actions 1000013648",
+      "jobs": [
+        {
+          "id": 141390727311,
+          "name": "build-and-push",
+          "status": "completed",
+          "conclusion": "failure",
+          "runnerName": "GitHub Actions 1000013648",
+          "runnerGroup": "GitHub Actions",
+          "runnerLabels": [
+            "ubuntu-latest"
+          ],
+          "startedAt": "2026-11-29T15:12:43Z",
+          "completedAt": "2026-11-29T15:13:10Z",
+          "durationSeconds": 27
+        },
+        {
+          "id": 141390728461,
+          "name": "version-bump",
+          "status": "completed",
+          "conclusion": "skipped",
+          "runnerName": "",
+          "runnerGroup": "",
+          "runnerLabels": [],
+          "startedAt": "2026-11-29T15:12:41Z",
+          "completedAt": "2026-11-29T15:12:40Z",
+          "durationSeconds": null
+        },
+        {
+          "id": 141390883388,
+          "name": "retention",
+          "status": "completed",
+          "conclusion": "skipped",
+          "runnerName": "",
+          "runnerGroup": "",
+          "runnerLabels": [],
+          "startedAt": "2026-11-29T15:13:11Z",
+          "completedAt": "2026-11-29T15:13:11Z",
+          "durationSeconds": 0
+        },
+        {
+          "id": 141390883592,
+          "name": "deploy",
+          "status": "completed",
+          "conclusion": "skipped",
+          "runnerName": "",
+          "runnerGroup": "",
+          "runnerLabels": [],
+          "startedAt": "2026-11-29T15:13:11Z",
+          "completedAt": "2026-11-29T15:13:11Z",
+          "durationSeconds": 0
+        }
+      ]
+    },
     {
       "runId": 46276546796,
       "workflowName": "Secret scan",
@@ -13164,85 +13239,6 @@
           "startedAt": "2026-10-14T16:14:40Z",
           "completedAt": "2026-10-14T16:15:56Z",
           "durationSeconds": 76
-        }
-      ]
-    },
-    {
-      "runId": 38596391354,
-      "workflowName": "CI",
-      "workflowUrl": "https://github.com/duikindiesee/citylife/actions/runs/38596391354",
-      "event": "pull_request",
-      "branch": "feat/ci-cpu-runner-routing",
-      "sha": "569ed8912ba82d641ffbf0dc9f78a61a43800aa2",
-      "commitUrl": "https://github.com/duikindiesee/citylife/commit/569ed8912ba82d641ffbf0dc9f78a61a43800aa2",
-      "pullRequestNumbers": "#571",
-      "pullRequestUrl": "https://github.com/duikindiesee/citylife/pull/571",
-      "pullRequests": [
-        {
-          "number": 571,
-          "url": "https://github.com/duikindiesee/citylife/pull/571"
-        }
-      ],
-      "status": "completed",
-      "conclusion": "success",
-      "startedAt": "2026-10-14T16:14:36Z",
-      "completedAt": "2026-10-14T17:03:36Z",
-      "durationSeconds": 2940,
-      "runnerSummary": "kooker2-citylife-cpu-2, kooker1-citylife-gpu",
-      "jobs": [
-        {
-          "id": 115964220606,
-          "name": "unit-and-build",
-          "status": "completed",
-          "conclusion": "success",
-          "runnerName": "kooker2-citylife-cpu-2",
-          "runnerGroup": "Default",
-          "runnerLabels": [
-            "self-hosted",
-            "Windows",
-            "X64",
-            "citylife-cpu",
-            "kooker2-cpu"
-          ],
-          "startedAt": "2026-10-14T16:14:54Z",
-          "completedAt": "2026-10-14T16:33:09Z",
-          "durationSeconds": 1095
-        },
-        {
-          "id": 115964220933,
-          "name": "e2e-browser",
-          "status": "completed",
-          "conclusion": "success",
-          "runnerName": "kooker1-citylife-gpu",
-          "runnerGroup": "Default",
-          "runnerLabels": [
-            "self-hosted",
-            "Windows",
-            "X64",
-            "citylife-webgl",
-            "kooker1-gpu"
-          ],
-          "startedAt": "2026-10-14T16:24:26Z",
-          "completedAt": "2026-10-14T17:03:24Z",
-          "durationSeconds": 2338
-        },
-        {
-          "id": 115987899609,
-          "name": "verify",
-          "status": "completed",
-          "conclusion": "success",
-          "runnerName": "kooker2-citylife-cpu-2",
-          "runnerGroup": "Default",
-          "runnerLabels": [
-            "self-hosted",
-            "Windows",
-            "X64",
-            "citylife-cpu",
-            "kooker2-cpu"
-          ],
-          "startedAt": "2026-10-14T17:03:27Z",
-          "completedAt": "2026-10-14T17:03:36Z",
-          "durationSeconds": 9
         }
       ]
     }
