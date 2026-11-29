@@ -104,7 +104,7 @@ docs for whatever slice you pick up. Your persistent memory (`MEMORY.md` + the `
   squash-merges; after merge, reset `mechanics/dev` onto `main`).
 - **CI-safe commit bodies:** no double quotes, brackets, or colon-bullet lines — they break
   kooker CI via shell injection of `head_commit.message`. Write to `.git-commit-msg.tmp` and
-  `git commit -F`. End with `Co-Authored-By: Claude Opus 4.8 (1M context) <noreply@anthropic.com>`.
+  `git commit -F`. End with `Co-Authored-By: Claude Opus 4.8 (1M context) <noreply@users.noreply.github.com>`.
 - **`isPublicSafe` denylist eats the brand-word family** (`/kooker/i`, `/token/i`, `/secret/i`…).
   Any string shown to players / posted to Kookerbook / in a bot profile must NEVER contain
   "kooker" — the in-game currency is shown as **"city coin"** or **₭**, never "Kookercurrency". This
