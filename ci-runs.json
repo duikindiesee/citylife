@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-29T16:01:00.754Z",
+  "updatedAt": "2026-11-29T16:02:51.861Z",
   "runs": [
     {
       "runId": 46277118615,
@@ -306,6 +306,81 @@
           "startedAt": "2026-11-29T15:06:55Z",
           "completedAt": "2026-11-29T15:07:29Z",
           "durationSeconds": 34
+        }
+      ]
+    },
+    {
+      "runId": 46276542533,
+      "workflowName": "Docker",
+      "workflowUrl": "https://github.com/duikindiesee/citylife/actions/runs/46276542533",
+      "event": "push",
+      "branch": "devmain",
+      "sha": "c3de286ca3c304d138acbab75539cffa79a73dbf",
+      "commitUrl": "https://github.com/duikindiesee/citylife/commit/c3de286ca3c304d138acbab75539cffa79a73dbf",
+      "pullRequestNumbers": "#585",
+      "pullRequestUrl": "https://github.com/duikindiesee/citylife/pull/585",
+      "pullRequests": [
+        {
+          "number": 585,
+          "url": "https://github.com/duikindiesee/citylife/pull/585"
+        }
+      ],
+      "status": "completed",
+      "conclusion": "success",
+      "startedAt": "2026-11-29T15:06:49Z",
+      "completedAt": "2026-11-29T16:02:39Z",
+      "durationSeconds": 3350,
+      "runnerSummary": "GitHub Actions 1000013640",
+      "jobs": [
+        {
+          "id": 141388957314,
+          "name": "build-and-push",
+          "status": "completed",
+          "conclusion": "success",
+          "runnerName": "GitHub Actions 1000013640",
+          "runnerGroup": "GitHub Actions",
+          "runnerLabels": [
+            "ubuntu-latest"
+          ],
+          "startedAt": "2026-11-29T15:06:52Z",
+          "completedAt": "2026-11-29T16:02:38Z",
+          "durationSeconds": 3346
+        },
+        {
+          "id": 141388988028,
+          "name": "version-bump",
+          "status": "completed",
+          "conclusion": "skipped",
+          "runnerName": "",
+          "runnerGroup": "",
+          "runnerLabels": [],
+          "startedAt": "2026-11-29T15:06:55Z",
+          "completedAt": "2026-11-29T15:06:49Z",
+          "durationSeconds": null
+        },
+        {
+          "id": 141405303114,
+          "name": "deploy",
+          "status": "completed",
+          "conclusion": "skipped",
+          "runnerName": "",
+          "runnerGroup": "",
+          "runnerLabels": [],
+          "startedAt": "2026-11-29T16:02:39Z",
+          "completedAt": "2026-11-29T16:02:39Z",
+          "durationSeconds": 0
+        },
+        {
+          "id": 141405303163,
+          "name": "retention",
+          "status": "completed",
+          "conclusion": "skipped",
+          "runnerName": "",
+          "runnerGroup": "",
+          "runnerLabels": [],
+          "startedAt": "2026-11-29T16:02:39Z",
+          "completedAt": "2026-11-29T16:02:39Z",
+          "durationSeconds": 0
         }
       ]
     },
@@ -13278,45 +13353,6 @@
       "durationSeconds": 351,
       "runnerSummary": "No runner assigned",
       "jobs": []
-    },
-    {
-      "runId": 38599340221,
-      "workflowName": "Secret scan",
-      "workflowUrl": "https://github.com/duikindiesee/citylife/actions/runs/38599340221",
-      "event": "pull_request",
-      "branch": "feat/client-bus-cookie-compatible-integration",
-      "sha": "364a7c2bd75327560d70d7105af2cc9176426eb3",
-      "commitUrl": "https://github.com/duikindiesee/citylife/commit/364a7c2bd75327560d70d7105af2cc9176426eb3",
-      "pullRequestNumbers": "#567",
-      "pullRequestUrl": "https://github.com/duikindiesee/citylife/pull/567",
-      "pullRequests": [
-        {
-          "number": 567,
-          "url": "https://github.com/duikindiesee/citylife/pull/567"
-        }
-      ],
-      "status": "completed",
-      "conclusion": "success",
-      "startedAt": "2026-10-14T16:35:13Z",
-      "completedAt": "2026-10-14T16:35:29Z",
-      "durationSeconds": 16,
-      "runnerSummary": "GitHub Actions 1000011212",
-      "jobs": [
-        {
-          "id": 115974211857,
-          "name": "Gitleaks full-history scan",
-          "status": "completed",
-          "conclusion": "success",
-          "runnerName": "GitHub Actions 1000011212",
-          "runnerGroup": "GitHub Actions",
-          "runnerLabels": [
-            "ubuntu-24.04"
-          ],
-          "startedAt": "2026-10-14T16:35:17Z",
-          "completedAt": "2026-10-14T16:35:28Z",
-          "durationSeconds": 11
-        }
-      ]
     }
   ]
 }
