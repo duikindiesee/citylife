@@ -12,7 +12,8 @@ function boardTexture(parcel: Parcel, distToWater: number): THREE.CanvasTexture 
   const canvas = document.createElement("canvas");
   canvas.width = 512;
   canvas.height = 320;
-  const ctx = canvas.getContext("2d")!;
+  const ctx = canvas.getContext("2d");
+  if (ctx) {
   ctx.fillStyle = "#f7f2df"; ctx.fillRect(0, 0, 512, 320);
   ctx.strokeStyle = "#67492e"; ctx.lineWidth = 12; ctx.strokeRect(8, 8, 496, 304);
   ctx.textAlign = "center"; ctx.fillStyle = "#243526";
@@ -26,6 +27,7 @@ function boardTexture(parcel: Parcel, distToWater: number): THREE.CanvasTexture 
   ctx.font = "bold 38px sans-serif"; ctx.fillText(`${bill.totalKco} KCO`, 256, 238);
   ctx.font = "22px sans-serif"; ctx.fillText(`${plotPricePerM2Kco().toFixed(2)} KCO/m²`, 256, 272);
   if(bill.premiumKco>0){ctx.font="bold 20px sans-serif";ctx.fillText(`incl. +${bill.premiumKco} KCO waterfront`,256,302);}
+  }
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   return texture;

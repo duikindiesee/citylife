@@ -142,6 +142,7 @@ integrating onto `devmain` and shipping to protected `main` via `devmain -> main
 | Document | Summary |
 | --- | --- |
 | [assets/ASSET-INVENTORY.md](assets/ASSET-INVENTORY.md) | Checked-in GLB inventory and generated asset provenance |
+| [assets/new-asset-bounds.md](assets/new-asset-bounds.md) | Measured GLB world-space bounds for the picket-fence kit and starter garage |
 
 ---
 

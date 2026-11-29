@@ -136,11 +136,12 @@ export function drivewayGateTime(_t:number,closedOverride=false):number { return
 /** Gate leaves are authored at the hinges: their local origins are the pivot points. */
 export function applyDrivewayGatePose(root:import("three").Object3D,amount:number):[number,number] {
  const open=Math.max(0,Math.min(1,amount));
- const left=root.getObjectByName("gate_leaf_left"),right=root.getObjectByName("gate_leaf_right");
+ const lookup=typeof root.getObjectByName==="function"?root.getObjectByName.bind(root):null;
+ const left=lookup?.("gate_leaf_left"),right=lookup?.("gate_leaf_right");
  const leftAngle=-Math.PI/2*open,rightAngle=Math.PI/2*open;
  if(left)left.rotation.y=leftAngle;
  if(right)right.rotation.y=rightAngle;
- root.updateMatrixWorld(true);
+ root.updateMatrixWorld?.(true);
  return [leftAngle,rightAngle];
 }
 
