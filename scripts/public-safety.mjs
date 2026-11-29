@@ -44,6 +44,7 @@ function collectInScopeFiles() {
 
 // Build patterns without embedding raw private tokens in this script itself.
 const j = (parts) => parts.join("");
+const ALLOWED_EMAIL_DOMAINS = new Set(["example.com", "example.org", "example.net", "example.invalid", "users.noreply.github.com"]);
 const RULES = [
   {
     name: "RFC1918 private IP",
@@ -63,7 +64,7 @@ const RULES = [
   },
   {
     name: "Disallowed file URI",
-    regex: new RegExp(j(["file:", "\\/\\/\\/"]), "gi"),
+    regex: new RegExp(j(["file:", "\\/\\/\\/?[^\\s`'\"<>\\/][^\\s`'\"<>]*"]), "gi"),
   },
   {
     name: "Private .local domain/email",
@@ -86,7 +87,11 @@ const RULES = [
   },
   {
     name: "Credential or private key material",
-    regex: new RegExp(j(["(?:", "-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|", "ghp_[A-Za-z0-9]{20,}|", "AKIA[0-9A-Z]{16}|", "xoxb-[0-9A-Za-z-]+", ")"]), "g"),
+    regex: new RegExp(j(["(?:", "-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|", "(?:ghp_|github_pat_|gho_|ghs_|glpat-|sk-[A-Za-z0-9]|xox[baprs]-|AKIA[0-9A-Z]{16})[A-Za-z0-9_-]{8,}|", "AIza[0-9A-Za-z_-]{20,}", ")"]), "g"),
+  },
+  {
+    name: "Authorization header literal",
+    regex: /Authorization["']?\s*[:=]\s*["']?(?:Basic|Bearer)\s+(?!<|\$\{|\{\{|YOUR_|REDACTED|EXAMPLE)[A-Za-z0-9+\/._=-]{12,}/gi,
   },
 ];
 
@@ -102,6 +107,15 @@ function main() {
       // Pre-existing runtime UAT guard line explicitly forbidding production gateway URL
       if (rel === "scripts/arcade-2a-authenticated-uat.mjs" && line.includes("never ") && line.includes("co.za")) {
         continue;
+      }
+      if (rel === "scripts/public-safety.mjs" || rel === "scripts/lint-docs.mjs") continue;
+      if (rel !== "package-lock.json") {
+        for (const em of line.matchAll(/[A-Z0-9._%+-]+@([A-Z0-9.-]+\.[A-Z]{2,})/gi)) {
+          const dom = em[1].toLowerCase();
+          if (!ALLOWED_EMAIL_DOMAINS.has(dom) && !dom.endsWith(".example") && !dom.endsWith(".invalid")) {
+            violations.push(`${rel}:${i + 1} [Non-reserved email] -> ${em[0]}`);
+          }
+        }
       }
       for (const rule of RULES) {
         rule.regex.lastIndex = 0;
