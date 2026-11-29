@@ -1,7 +1,46 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-29T17:39:57.399Z",
+  "updatedAt": "2026-11-29T17:40:26.381Z",
   "runs": [
+    {
+      "runId": 46290815130,
+      "workflowName": "Build CityLife Debug APK",
+      "workflowUrl": "https://github.com/duikindiesee/citylife/actions/runs/46290815130",
+      "event": "pull_request",
+      "branch": "devmain",
+      "sha": "7bc9e176f7d8b3943d6d006f3ed9ca4963995028",
+      "commitUrl": "https://github.com/duikindiesee/citylife/commit/7bc9e176f7d8b3943d6d006f3ed9ca4963995028",
+      "pullRequestNumbers": "#585",
+      "pullRequestUrl": "https://github.com/duikindiesee/citylife/pull/585",
+      "pullRequests": [
+        {
+          "number": 585,
+          "url": "https://github.com/duikindiesee/citylife/pull/585"
+        }
+      ],
+      "status": "completed",
+      "conclusion": "success",
+      "startedAt": "2026-11-29T17:39:27Z",
+      "completedAt": "2026-11-29T17:40:17Z",
+      "durationSeconds": 50,
+      "runnerSummary": "GitHub Actions 1000013747",
+      "jobs": [
+        {
+          "id": 141433778749,
+          "name": "build",
+          "status": "completed",
+          "conclusion": "success",
+          "runnerName": "GitHub Actions 1000013747",
+          "runnerGroup": "GitHub Actions",
+          "runnerLabels": [
+            "ubuntu-latest"
+          ],
+          "startedAt": "2026-11-29T17:39:30Z",
+          "completedAt": "2026-11-29T17:40:16Z",
+          "durationSeconds": 46
+        }
+      ]
+    },
     {
       "runId": 46290815023,
       "workflowName": "Secret scan",
@@ -13363,45 +13402,6 @@
           "startedAt": "2026-10-14T19:25:04Z",
           "completedAt": "2026-10-14T19:25:13Z",
           "durationSeconds": 9
-        }
-      ]
-    },
-    {
-      "runId": 38603817164,
-      "workflowName": "Build CityLife Debug APK",
-      "workflowUrl": "https://github.com/duikindiesee/citylife/actions/runs/38603817164",
-      "event": "pull_request",
-      "branch": "feat/client-bus-cookie-compatible-integration",
-      "sha": "cb71623502c27fa0839711d749eef466820cc874",
-      "commitUrl": "https://github.com/duikindiesee/citylife/commit/cb71623502c27fa0839711d749eef466820cc874",
-      "pullRequestNumbers": "#567",
-      "pullRequestUrl": "https://github.com/duikindiesee/citylife/pull/567",
-      "pullRequests": [
-        {
-          "number": 567,
-          "url": "https://github.com/duikindiesee/citylife/pull/567"
-        }
-      ],
-      "status": "completed",
-      "conclusion": "success",
-      "startedAt": "2026-10-14T17:06:32Z",
-      "completedAt": "2026-10-14T17:07:49Z",
-      "durationSeconds": 77,
-      "runnerSummary": "GitHub Actions 1000011224",
-      "jobs": [
-        {
-          "id": 115989473688,
-          "name": "build",
-          "status": "completed",
-          "conclusion": "success",
-          "runnerName": "GitHub Actions 1000011224",
-          "runnerGroup": "GitHub Actions",
-          "runnerLabels": [
-            "ubuntu-latest"
-          ],
-          "startedAt": "2026-10-14T17:06:36Z",
-          "completedAt": "2026-10-14T17:07:48Z",
-          "durationSeconds": 72
         }
       ]
     }
