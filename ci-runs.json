@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-29T15:07:45.433Z",
+  "updatedAt": "2026-11-29T15:07:49.533Z",
   "runs": [
     {
       "runId": 46276546796,
@@ -155,6 +155,85 @@
           "startedAt": "2026-11-29T13:23:55Z",
           "completedAt": "2026-11-29T13:24:42Z",
           "durationSeconds": 47
+        }
+      ]
+    },
+    {
+      "runId": 46267237588,
+      "workflowName": "CI",
+      "workflowUrl": "https://github.com/duikindiesee/citylife/actions/runs/46267237588",
+      "event": "pull_request",
+      "branch": "devmain",
+      "sha": "d603803b8eecf080fdc5133782e79c0de192df09",
+      "commitUrl": "https://github.com/duikindiesee/citylife/commit/d603803b8eecf080fdc5133782e79c0de192df09",
+      "pullRequestNumbers": "#585",
+      "pullRequestUrl": "https://github.com/duikindiesee/citylife/pull/585",
+      "pullRequests": [
+        {
+          "number": 585,
+          "url": "https://github.com/duikindiesee/citylife/pull/585"
+        }
+      ],
+      "status": "completed",
+      "conclusion": "cancelled",
+      "startedAt": "2026-11-29T13:23:52Z",
+      "completedAt": "2026-11-29T15:07:38Z",
+      "durationSeconds": 6226,
+      "runnerSummary": "kooker1-citylife-gpu, kooker2-citylife-cpu-2",
+      "jobs": [
+        {
+          "id": 141359830404,
+          "name": "e2e-browser",
+          "status": "completed",
+          "conclusion": "cancelled",
+          "runnerName": "kooker1-citylife-gpu",
+          "runnerGroup": "Default",
+          "runnerLabels": [
+            "self-hosted",
+            "Windows",
+            "X64",
+            "citylife-webgl",
+            "kooker1-gpu"
+          ],
+          "startedAt": "2026-11-29T14:38:58Z",
+          "completedAt": "2026-11-29T15:07:24Z",
+          "durationSeconds": 1706
+        },
+        {
+          "id": 141359830693,
+          "name": "unit-and-build",
+          "status": "completed",
+          "conclusion": "success",
+          "runnerName": "kooker2-citylife-cpu-2",
+          "runnerGroup": "Default",
+          "runnerLabels": [
+            "self-hosted",
+            "Windows",
+            "X64",
+            "citylife-cpu",
+            "kooker2-cpu"
+          ],
+          "startedAt": "2026-11-29T13:23:55Z",
+          "completedAt": "2026-11-29T13:45:17Z",
+          "durationSeconds": 1282
+        },
+        {
+          "id": 141389138692,
+          "name": "verify",
+          "status": "completed",
+          "conclusion": "failure",
+          "runnerName": "kooker2-citylife-cpu-2",
+          "runnerGroup": "Default",
+          "runnerLabels": [
+            "self-hosted",
+            "Windows",
+            "X64",
+            "citylife-cpu",
+            "kooker2-cpu"
+          ],
+          "startedAt": "2026-11-29T15:07:28Z",
+          "completedAt": "2026-11-29T15:07:38Z",
+          "durationSeconds": 10
         }
       ]
     },
@@ -13163,45 +13242,6 @@
           ],
           "startedAt": "2026-10-14T17:03:27Z",
           "completedAt": "2026-10-14T17:03:36Z",
-          "durationSeconds": 9
-        }
-      ]
-    },
-    {
-      "runId": 38596391298,
-      "workflowName": "Secret scan",
-      "workflowUrl": "https://github.com/duikindiesee/citylife/actions/runs/38596391298",
-      "event": "pull_request",
-      "branch": "feat/ci-cpu-runner-routing",
-      "sha": "569ed8912ba82d641ffbf0dc9f78a61a43800aa2",
-      "commitUrl": "https://github.com/duikindiesee/citylife/commit/569ed8912ba82d641ffbf0dc9f78a61a43800aa2",
-      "pullRequestNumbers": "#571",
-      "pullRequestUrl": "https://github.com/duikindiesee/citylife/pull/571",
-      "pullRequests": [
-        {
-          "number": 571,
-          "url": "https://github.com/duikindiesee/citylife/pull/571"
-        }
-      ],
-      "status": "completed",
-      "conclusion": "success",
-      "startedAt": "2026-10-14T16:14:36Z",
-      "completedAt": "2026-10-14T16:14:50Z",
-      "durationSeconds": 14,
-      "runnerSummary": "GitHub Actions 1000011206",
-      "jobs": [
-        {
-          "id": 115964107743,
-          "name": "Gitleaks full-history scan",
-          "status": "completed",
-          "conclusion": "success",
-          "runnerName": "GitHub Actions 1000011206",
-          "runnerGroup": "GitHub Actions",
-          "runnerLabels": [
-            "ubuntu-24.04"
-          ],
-          "startedAt": "2026-10-14T16:14:40Z",
-          "completedAt": "2026-10-14T16:14:49Z",
           "durationSeconds": 9
         }
       ]
