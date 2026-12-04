@@ -65,13 +65,13 @@ jobs:
           node-version: "24"
       - run: npm ci
       - run: npx playwright install chromium
-      # Pinned server revision: party-race candidate from citylife-server PR 25.
+      # Pinned server revision: candidate from citylife-server PR 27 (5a1fbb5afafd04b6d122b45c7c63388d1e44256c).
       # Synthetic loopback acceptance only; source review and deployment remain separate gates.
       - name: Check out citylife-server at pinned authoritative revision
         uses: actions/checkout@v7
         with:
           repository: duikindiesee/citylife-server
-          ref: c7d1d8135b71736ce4fb94e89818f0bd3c0aeac7
+          ref: 5a1fbb5afafd04b6d122b45c7c63388d1e44256c
           token: ${{ secrets.CITYLIFE_SERVER_READ_TOKEN }}
           persist-credentials: false
           path: citylife-server

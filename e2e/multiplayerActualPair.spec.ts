@@ -59,11 +59,12 @@ function loadServerComponents() {
   console.log(`[SERVER_EXECUTION_IDENTITY] serverDir=${serverDir} gitHead=${serverGitHead} appHash=${appPathHash} realtimeHash=${realtimePathHash}`);
   const jwtPath = path.join(serverDir, "node_modules/jsonwebtoken");
   const appPath = path.join(serverDir, "dist/app.js");
+  const dbPath = path.join(serverDir, "dist/db.js");
   const gameStatePath = path.join(serverDir, "dist/gameState.js");
   const worldAuthPath = path.join(serverDir, "dist/worldAuthorityClient.js");
   const realtimePath = path.join(serverDir, "dist/realtime.js");
 
-  if (!fs.existsSync(appPath) || !fs.existsSync(jwtPath)) {
+  if (!fs.existsSync(appPath) || !fs.existsSync(dbPath) || !fs.existsSync(jwtPath)) {
     throw new Error(
       `citylife-server at ${serverDir} is missing dependencies or build artifacts (run 'npm ci && npm run build' in ${serverDir}).`
     );
@@ -71,6 +72,7 @@ function loadServerComponents() {
 
   const jwt = require(jwtPath);
   const { buildApp } = require(appPath);
+  const { createDatabase } = require(dbPath);
   const { GameStateManager } = require(gameStatePath);
   const {
     LocalWorldAuthorityClient,
@@ -88,6 +90,7 @@ function loadServerComponents() {
     serverDir,
     jwt,
     buildApp,
+    createDatabase,
     GameStateManager,
     LocalWorldAuthorityClient,
     RealtimeManager,
@@ -280,6 +283,7 @@ test.describe("Multiplayer Racing Actual-Pair Acceptance (Fastify RealtimeManage
     const {
       jwt,
       buildApp,
+      createDatabase,
       GameStateManager,
       LocalWorldAuthorityClient,
       RealtimeManager,
@@ -323,8 +327,9 @@ test.describe("Multiplayer Racing Actual-Pair Acceptance (Fastify RealtimeManage
       enableSimulationTimer: false,
     });
 
+    const db = createDatabase(":memory:");
     const fastifyApp = buildApp({
-      gameState: new GameStateManager(null, null),
+      gameState: new GameStateManager(db, null),
       realtime,
       userClient,
       worldAuthorityClient: worldAuth,
@@ -332,17 +337,29 @@ test.describe("Multiplayer Racing Actual-Pair Acceptance (Fastify RealtimeManage
       jwtAlgorithms: ["HS256"],
     });
 
-    const serverAddr = await fastifyApp.listen({ port: 0, host: "127.0.0.1" });
-    const wsUrl = serverAddr.replace(/^http/, "ws") + "/api/v1/citylife/ws";
-    const token = jwt.sign(
-      { userId: 70001, id: 70001, sub: 70001, type: "access", roles: ["CITYLIFE_PLAYER"], username: "jamtin" },
-      JWT_SECRET,
-      { algorithm: "HS256", expiresIn: "1h" }
-    );
-
     try {
-      const clientWs = new WebSocket(`${wsUrl}?token=${token}`, {
-        headers: { origin: "https://citylife.kooker.co.za" },
+      const serverAddr = await fastifyApp.listen({ port: 0, host: "127.0.0.1" });
+      const wsUrl = serverAddr.replace(/^http/, "ws") + "/api/v1/citylife/ws";
+      const token = jwt.sign(
+        {
+          userId: 70001,
+          id: 70001,
+          sub: 70001,
+          type: "access",
+          key: "kooker-service-auth",
+          app: "citylife",
+          roles: ["CITYLIFE_PLAYER"],
+          username: "jamtin",
+        },
+        JWT_SECRET,
+        { algorithm: "HS256", expiresIn: "1h" }
+      );
+
+      const clientWs = new WebSocket(wsUrl, {
+        headers: {
+          origin: "https://citylife.kooker.co.za",
+          authorization: `Bearer ${token}`,
+        },
       });
       const receivedMessages: any[] = [];
       const receivedErrors: any[] = [];
@@ -396,6 +413,7 @@ test.describe("Multiplayer Racing Actual-Pair Acceptance (Fastify RealtimeManage
       console.log("[Admission Negative Proof] Verified server fail-closed on missing staging metadata:", stagingErr);
     } finally {
       await fastifyApp.close();
+      db?.close();
     }
   });
 
@@ -475,6 +493,7 @@ test.describe("Multiplayer Racing Actual-Pair Acceptance (Fastify RealtimeManage
     const {
       jwt,
       buildApp,
+      createDatabase,
       GameStateManager,
       LocalWorldAuthorityClient,
       RealtimeManager,
@@ -562,8 +581,9 @@ test.describe("Multiplayer Racing Actual-Pair Acceptance (Fastify RealtimeManage
       simulationIntervalMs: 50,
     });
 
+    const db = createDatabase(":memory:");
     const fastifyApp = buildApp({
-      gameState: new GameStateManager(null, null),
+      gameState: new GameStateManager(db, null),
       realtime,
       userClient,
       worldAuthorityClient: worldAuth,
@@ -572,49 +592,66 @@ test.describe("Multiplayer Racing Actual-Pair Acceptance (Fastify RealtimeManage
       allowedWsOrigins: ["https://citylife.kooker.co.za"],
     });
 
-    const serverAddr = await fastifyApp.listen({ port: 0, host: "127.0.0.1" });
-    const wsUrl = serverAddr.replace(/^http/, "ws") + "/api/v1/citylife/ws";
-
-    const token = jwt.sign(
-      { userId: 80001, id: 80001, sub: 80001, type: "access", roles: ["CITYLIFE_PLAYER"], username: "pairtester" },
-      JWT_SECRET,
-      { algorithm: "HS256", expiresIn: "1h" },
-    );
-
-    // Provide browser-like Origin header for Node WebSocket client
     const OriginalWebSocket = globalThis.WebSocket;
-    class NodeTestWebSocket extends ServerWebSocket {
-      constructor(url: string | URL, protocols?: any) {
-        super(url, protocols, {
-          headers: {
-            origin: "https://citylife.kooker.co.za",
-          },
-        });
-      }
-    }
-    (globalThis as any).WebSocket = NodeTestWebSocket;
-
-    const errorEvents: { code: string; message: string }[] = [];
-    const snapshots: any[] = [];
-    const client = new MultiplayerClient({
-      url: wsUrl,
-      token,
-      userId: "80001",
-      username: "pairtester",
-      roomCode: "pair-mismatch-room",
-      worldId: "seed-4242",
-      layoutRevision: `wl:v1:0:${defaultDoc.revision.contentHash}`,
-      neighbourhoodKey: "citylife-central",
-      autoCreate: true,
-      onError: (err) => {
-        errorEvents.push(err);
-      },
-      onSnapshot: (snap) => {
-        snapshots.push(snap);
-      },
-    });
+    let client: MultiplayerClient | null = null;
 
     try {
+      const serverAddr = await fastifyApp.listen({ port: 0, host: "127.0.0.1" });
+      const wsUrl = serverAddr.replace(/^http/, "ws") + "/api/v1/citylife/ws";
+
+      const token = jwt.sign(
+        {
+          userId: 80001,
+          id: 80001,
+          sub: 80001,
+          type: "access",
+          key: "kooker-service-auth",
+          app: "citylife",
+          roles: ["CITYLIFE_PLAYER"],
+          username: "pairtester",
+        },
+        JWT_SECRET,
+        { algorithm: "HS256", expiresIn: "1h" },
+      );
+
+      // Provide browser-like Origin and Authorization Bearer headers for Node WebSocket client
+      class NodeTestWebSocket extends ServerWebSocket {
+        constructor(url: string | URL, protocols?: any) {
+          const parsed = new URL(String(url));
+          const bearerToken = parsed.searchParams.get("jwt") || parsed.searchParams.get("token");
+          parsed.searchParams.delete("jwt");
+          parsed.searchParams.delete("token");
+          const headers: Record<string, string> = {
+            origin: "https://citylife.kooker.co.za",
+          };
+          if (bearerToken) {
+            headers.authorization = `Bearer ${bearerToken}`;
+          }
+          super(parsed.toString(), protocols, { headers });
+        }
+      }
+      (globalThis as any).WebSocket = NodeTestWebSocket;
+
+      const errorEvents: { code: string; message: string }[] = [];
+      const snapshots: any[] = [];
+      client = new MultiplayerClient({
+        url: wsUrl,
+        token,
+        userId: "80001",
+        username: "pairtester",
+        roomCode: "pair-mismatch-room",
+        worldId: "seed-4242",
+        layoutRevision: `wl:v1:0:${defaultDoc.revision.contentHash}`,
+        neighbourhoodKey: "citylife-central",
+        autoCreate: true,
+        onError: (err) => {
+          errorEvents.push(err);
+        },
+        onSnapshot: (snap) => {
+          snapshots.push(snap);
+        },
+      });
+
       await client.connect();
 
       // 1. Wait for admission (session_joined)
@@ -788,14 +825,15 @@ test.describe("Multiplayer Racing Actual-Pair Acceptance (Fastify RealtimeManage
       expect(errorEvents.filter((e) => e.code === "MODE_MISMATCH")).toHaveLength(1);
     } finally {
       (globalThis as any).WebSocket = OriginalWebSocket;
-      client.disconnect();
+      client?.disconnect();
       realtime.dispose();
       await fastifyApp.close();
+      db?.close();
     }
   });
 
   test("paired 80b server: fatal authentication negative control terminates connection with code 4401", async () => {
-    const { jwt, buildApp, GameStateManager, LocalWorldAuthorityClient, RealtimeManager, WebSocket: ServerWebSocket } =
+    const { jwt, buildApp, createDatabase, GameStateManager, LocalWorldAuthorityClient, RealtimeManager, WebSocket: ServerWebSocket } =
       loadServerComponents();
 
     const baseSurveyRuntime = new ColonyRuntime(4242);
@@ -822,8 +860,9 @@ test.describe("Multiplayer Racing Actual-Pair Acceptance (Fastify RealtimeManage
       enableSimulationTimer: false,
     });
 
+    const db = createDatabase(":memory:");
     const fastifyApp = buildApp({
-      gameState: new GameStateManager(null, null),
+      gameState: new GameStateManager(db, null),
       realtime,
       worldAuthorityClient: worldAuth,
       jwtSecret: JWT_SECRET,
@@ -831,22 +870,32 @@ test.describe("Multiplayer Racing Actual-Pair Acceptance (Fastify RealtimeManage
       allowedWsOrigins: ["https://citylife.kooker.co.za"],
     });
 
-    const serverAddr = await fastifyApp.listen({ port: 0, host: "127.0.0.1" });
-    const wsUrl = serverAddr.replace(/^http/, "ws") + "/api/v1/citylife/ws";
-
-    const expiredToken = jwt.sign(
-      { userId: 80002, id: 80002, sub: 80002, type: "access", roles: ["CITYLIFE_PLAYER"], username: "expiredtester" },
-      JWT_SECRET,
-      { algorithm: "HS256", expiresIn: "-1h" },
-    );
-
     let ws: any = null;
     try {
+      const serverAddr = await fastifyApp.listen({ port: 0, host: "127.0.0.1" });
+      const wsUrl = serverAddr.replace(/^http/, "ws") + "/api/v1/citylife/ws";
+
+      const expiredToken = jwt.sign(
+        {
+          userId: 80002,
+          id: 80002,
+          sub: 80002,
+          type: "access",
+          key: "kooker-service-auth",
+          app: "citylife",
+          roles: ["CITYLIFE_PLAYER"],
+          username: "expiredtester",
+        },
+        JWT_SECRET,
+        { algorithm: "HS256", expiresIn: "-1h" },
+      );
+
       ws = new ServerWebSocket(
-        `${wsUrl}?token=${expiredToken}&room=pair-room-fatal&worldId=seed-4242&neighbourhood=citylife-central&mode=walking`,
+        `${wsUrl}?room=pair-room-fatal&worldId=seed-4242&neighbourhood=citylife-central&mode=walking`,
         {
           headers: {
             origin: "https://citylife.kooker.co.za",
+            authorization: `Bearer ${expiredToken}`,
           },
         },
       );
@@ -872,6 +921,7 @@ test.describe("Multiplayer Racing Actual-Pair Acceptance (Fastify RealtimeManage
       } catch {}
       realtime.dispose();
       await fastifyApp.close();
+      db?.close();
     }
   });
 
@@ -885,6 +935,7 @@ test.describe("Multiplayer Racing Actual-Pair Acceptance (Fastify RealtimeManage
       serverDir,
       jwt,
       buildApp,
+      createDatabase,
       GameStateManager,
       LocalWorldAuthorityClient,
       RealtimeManager,
@@ -997,8 +1048,9 @@ test.describe("Multiplayer Racing Actual-Pair Acceptance (Fastify RealtimeManage
     let mockNow = baseSolNow;
     realtime.setMockSolNowMs(() => mockNow);
 
+    const db = createDatabase(":memory:");
     const fastifyApp = buildApp({
-      gameState: new GameStateManager(null, null),
+      gameState: new GameStateManager(db, null),
       realtime,
       userClient,
       worldAuthorityClient: worldAuth,
@@ -1007,15 +1059,14 @@ test.describe("Multiplayer Racing Actual-Pair Acceptance (Fastify RealtimeManage
       allowedWsOrigins: ["https://citylife.kooker.co.za"],
     });
 
-    const serverAddr = await fastifyApp.listen({ port: 0, host: "127.0.0.1" });
-    const baseUrl = serverAddr;
-    const wsUrl = serverAddr.replace(/^http/, "ws") + "/api/v1/citylife/ws";
-    expect(wsUrl).not.toContain("token=");
-    expect(wsUrl).not.toContain("jwt=");
-
     let unauthWs: any = null;
 
     try {
+      const serverAddr = await fastifyApp.listen({ port: 0, host: "127.0.0.1" });
+      const baseUrl = serverAddr;
+      const wsUrl = serverAddr.replace(/^http/, "ws") + "/api/v1/citylife/ws";
+      expect(wsUrl).not.toContain("token=");
+      expect(wsUrl).not.toContain("jwt=");
       // 1. Negative Control: Queryless WebSocket connection without cookie fails closed before admission
       const noCookieClosePromise = new Promise<{ code: number }>((resolve) => {
         unauthWs = new ServerWebSocket(wsUrl, {
@@ -1053,9 +1104,59 @@ test.describe("Multiplayer Racing Actual-Pair Acceptance (Fastify RealtimeManage
       expect(badCookieClient.getStatus()).toBe("error");
       badCookieClient.disconnect();
 
+      // 2b. Retained M0 Negative Control: missing mandatory JWT claims (key / app) fail closed with 401
+      const missingKeyToken = jwt.sign(
+        { userId: 80001, id: 80001, sub: 80001, type: "access", roles: ["CITYLIFE_PLAYER"], username: "AliceBus" },
+        JWT_SECRET,
+        { algorithm: "HS256", expiresIn: "1h" },
+      );
+      const missingKeyRes = await fetch(`${baseUrl}/api/v1/citylife/auth/cookie`, {
+        method: "POST",
+        headers: {
+          authorization: `Bearer ${missingKeyToken}`,
+          origin: "https://citylife.kooker.co.za",
+        },
+      });
+      expect(missingKeyRes.status).toBe(401);
+      const missingKeyBody = (await missingKeyRes.json()) as { error?: string };
+      expect(missingKeyBody.error).toBe("INVALID_TOKEN_KEY");
+
+      const missingAppToken = jwt.sign(
+        {
+          userId: 80001,
+          id: 80001,
+          sub: 80001,
+          type: "access",
+          key: "kooker-service-auth",
+          roles: ["CITYLIFE_PLAYER"],
+          username: "AliceBus",
+        },
+        JWT_SECRET,
+        { algorithm: "HS256", expiresIn: "1h" },
+      );
+      const missingAppRes = await fetch(`${baseUrl}/api/v1/citylife/auth/cookie`, {
+        method: "POST",
+        headers: {
+          authorization: `Bearer ${missingAppToken}`,
+          origin: "https://citylife.kooker.co.za",
+        },
+      });
+      expect(missingAppRes.status).toBe(401);
+      const missingAppBody = (await missingAppRes.json()) as { error?: string };
+      expect(missingAppBody.error).toBe("INVALID_TOKEN_APP");
+
       // 3. Cookie Issuance: Principal A (80001) & Principal B (80002)
       const tokenA = jwt.sign(
-        { userId: 80001, id: 80001, sub: 80001, type: "access", roles: ["CITYLIFE_PLAYER"], username: "AliceBus" },
+        {
+          userId: 80001,
+          id: 80001,
+          sub: 80001,
+          type: "access",
+          key: "kooker-service-auth",
+          app: "citylife",
+          roles: ["CITYLIFE_PLAYER"],
+          username: "AliceBus",
+        },
         JWT_SECRET,
         { algorithm: "HS256", expiresIn: "1h" },
       );
@@ -1073,7 +1174,16 @@ test.describe("Multiplayer Racing Actual-Pair Acceptance (Fastify RealtimeManage
       const cookieHeaderA = setCookieA.split(";")[0];
 
       const tokenB = jwt.sign(
-        { userId: 80002, id: 80002, sub: 80002, type: "access", roles: ["CITYLIFE_PLAYER"], username: "BobBus" },
+        {
+          userId: 80002,
+          id: 80002,
+          sub: 80002,
+          type: "access",
+          key: "kooker-service-auth",
+          app: "citylife",
+          roles: ["CITYLIFE_PLAYER"],
+          username: "BobBus",
+        },
         JWT_SECRET,
         { algorithm: "HS256", expiresIn: "1h" },
       );
@@ -1421,6 +1531,7 @@ test.describe("Multiplayer Racing Actual-Pair Acceptance (Fastify RealtimeManage
       } catch {}
       realtime.dispose();
       await fastifyApp.close();
+      db?.close();
     }
   });
 
@@ -1428,6 +1539,7 @@ test.describe("Multiplayer Racing Actual-Pair Acceptance (Fastify RealtimeManage
     const {
       jwt,
       buildApp,
+      createDatabase,
       GameStateManager,
       LocalWorldAuthorityClient,
       RealtimeManager,
@@ -1527,8 +1639,9 @@ test.describe("Multiplayer Racing Actual-Pair Acceptance (Fastify RealtimeManage
       staleTimeoutMs: 30000,
     });
 
+    const db = createDatabase(":memory:");
     const fastifyApp = buildApp({
-      gameState: new GameStateManager(null, null),
+      gameState: new GameStateManager(db, null),
       realtime,
       userClient,
       worldAuthorityClient: worldAuth,
@@ -1537,14 +1650,23 @@ test.describe("Multiplayer Racing Actual-Pair Acceptance (Fastify RealtimeManage
       allowedWsOrigins: ["https://citylife.kooker.co.za"],
     });
 
-    const serverAddr = await fastifyApp.listen({ port: 0, host: "127.0.0.1" });
-    const baseUrl = serverAddr;
-    const wsUrl = serverAddr.replace(/^http/, "ws") + "/api/v1/citylife/ws";
-
     const OriginalWebSocket = globalThis.WebSocket;
     try {
+      const serverAddr = await fastifyApp.listen({ port: 0, host: "127.0.0.1" });
+      const baseUrl = serverAddr;
+      const wsUrl = serverAddr.replace(/^http/, "ws") + "/api/v1/citylife/ws";
+
       const tokenA = jwt.sign(
-        { userId: 90001, id: 90001, sub: 90001, type: "access", roles: ["CITYLIFE_PLAYER"], username: "AliceRacer" },
+        {
+          userId: 90001,
+          id: 90001,
+          sub: 90001,
+          type: "access",
+          key: "kooker-service-auth",
+          app: "citylife",
+          roles: ["CITYLIFE_PLAYER"],
+          username: "AliceRacer",
+        },
         JWT_SECRET,
         { algorithm: "HS256", expiresIn: "1h" },
       );
@@ -1559,7 +1681,16 @@ test.describe("Multiplayer Racing Actual-Pair Acceptance (Fastify RealtimeManage
       const cookieHeaderA = (cookieResA.headers.get("set-cookie") || "").split(";")[0];
 
       const tokenB = jwt.sign(
-        { userId: 90002, id: 90002, sub: 90002, type: "access", roles: ["CITYLIFE_PLAYER"], username: "BobRacer" },
+        {
+          userId: 90002,
+          id: 90002,
+          sub: 90002,
+          type: "access",
+          key: "kooker-service-auth",
+          app: "citylife",
+          roles: ["CITYLIFE_PLAYER"],
+          username: "BobRacer",
+        },
         JWT_SECRET,
         { algorithm: "HS256", expiresIn: "1h" },
       );
@@ -1898,6 +2029,7 @@ test.describe("Multiplayer Racing Actual-Pair Acceptance (Fastify RealtimeManage
       (globalThis as any).WebSocket = OriginalWebSocket;
       realtime.dispose();
       await fastifyApp.close();
+      db?.close();
     }
   });
 
@@ -1926,6 +2058,7 @@ test.describe("Multiplayer Racing Actual-Pair Acceptance (Fastify RealtimeManage
     const {
       jwt,
       buildApp,
+      createDatabase,
       GameStateManager,
       LocalWorldAuthorityClient,
       RealtimeManager,
@@ -2155,8 +2288,9 @@ test.describe("Multiplayer Racing Actual-Pair Acceptance (Fastify RealtimeManage
     };
 
     const e2ePort = Number(process.env.CITYLIFE_E2E_PORT) || 5191;
+    const db = createDatabase(":memory:");
     const fastifyApp = buildApp({
-      gameState: new GameStateManager(null, null),
+      gameState: new GameStateManager(db, null),
       realtime,
       userClient,
       worldAuthorityClient: worldAuth,
@@ -2170,25 +2304,43 @@ test.describe("Multiplayer Racing Actual-Pair Acceptance (Fastify RealtimeManage
     });
 
     const serverPort = process.env.CITYLIFE_PORT !== undefined ? Number(process.env.CITYLIFE_PORT) : 9010;
-    const serverAddr = await fastifyApp.listen({ port: serverPort, host: "127.0.0.1" });
-    const actualWsUrl = serverAddr.replace(/^http/, "ws") + "/api/v1/citylife/ws";
-    console.log(`Proposed Fastify server listening at: ${serverAddr} (ws: ${actualWsUrl})`);
-
-    // 4. Generate valid JWT tokens with numeric IDs
-    const token1 = jwt.sign(
-      { userId: 70001, id: 70001, sub: 70001, type: "access", roles: ["CITYLIFE_PLAYER"], username: "jamtin" },
-      JWT_SECRET,
-      { algorithm: "HS256", expiresIn: "1h" }
-    );
-    const token2 = jwt.sign(
-      { userId: 70002, id: 70002, sub: 70002, type: "access", roles: ["CITYLIFE_PLAYER"], username: "jamtin2" },
-      JWT_SECRET,
-      { algorithm: "HS256", expiresIn: "1h" }
-    );
-
-    recordStage("Fastify server listening & JWTs issued");
 
     try {
+      const serverAddr = await fastifyApp.listen({ port: serverPort, host: "127.0.0.1" });
+      const actualWsUrl = serverAddr.replace(/^http/, "ws") + "/api/v1/citylife/ws";
+      console.log(`Proposed Fastify server listening at: ${serverAddr} (ws: ${actualWsUrl})`);
+
+      // 4. Generate valid JWT tokens with numeric IDs
+      const token1 = jwt.sign(
+        {
+          userId: 70001,
+          id: 70001,
+          sub: 70001,
+          type: "access",
+          key: "kooker-service-auth",
+          app: "citylife",
+          roles: ["CITYLIFE_PLAYER"],
+          username: "jamtin",
+        },
+        JWT_SECRET,
+        { algorithm: "HS256", expiresIn: "1h" }
+      );
+      const token2 = jwt.sign(
+        {
+          userId: 70002,
+          id: 70002,
+          sub: 70002,
+          type: "access",
+          key: "kooker-service-auth",
+          app: "citylife",
+          roles: ["CITYLIFE_PLAYER"],
+          username: "jamtin2",
+        },
+        JWT_SECRET,
+        { algorithm: "HS256", expiresIn: "1h" }
+      );
+
+      recordStage("Fastify server listening & JWTs issued");
       // 5. Create context 1 with video recording for Player 1 (jamtin)
       const context1: BrowserContext = await browser.newContext({
         viewport: { width: 1280, height: 720 },
@@ -2199,7 +2351,7 @@ test.describe("Multiplayer Racing Actual-Pair Acceptance (Fastify RealtimeManage
       });
       const page1 = await context1.newPage();
       page1.on("console", (msg) => console.log(`[Page 1 Console ${msg.type()}]`, msg.text()));
-      await seedPlayerSession(page1, "jamtin@citylife.local", token1, 70001, actualWsUrl);
+      await seedPlayerSession(page1, "jamtin@citylife.example", token1, 70001, actualWsUrl);
 
       // 6. Create context 2 for Player 2 (jamtin2)
       const context2: BrowserContext = await browser.newContext({
@@ -2207,7 +2359,7 @@ test.describe("Multiplayer Racing Actual-Pair Acceptance (Fastify RealtimeManage
       });
       const page2 = await context2.newPage();
       page2.on("console", (msg) => console.log(`[Page 2 Console ${msg.type()}]`, msg.text()));
-      await seedPlayerSession(page2, "jamtin2@citylife.local", token2, 70002, actualWsUrl);
+      await seedPlayerSession(page2, "jamtin2@citylife.example", token2, 70002, actualWsUrl);
 
       // 7. Stub HTTP catalogue and vehicle ownership endpoints with isolated fixtures
       const handleCatalogueRoute = (route: any) => {
@@ -4224,6 +4376,7 @@ test.describe("Multiplayer Racing Actual-Pair Acceptance (Fastify RealtimeManage
       if (fastifyApp) {
         await fastifyApp.close();
       }
+      db?.close();
       console.log("Proposed Fastify server cleanly closed.");
     }
   });
@@ -4236,6 +4389,7 @@ test.describe("Multiplayer Racing Actual-Pair Acceptance (Fastify RealtimeManage
     const {
       jwt,
       buildApp,
+      createDatabase,
       GameStateManager,
       LocalWorldAuthorityClient,
       RealtimeManager,
@@ -4373,8 +4527,9 @@ test.describe("Multiplayer Racing Actual-Pair Acceptance (Fastify RealtimeManage
     const e2ePort = Number(process.env.CITYLIFE_E2E_PORT) || 5191;
     const serverPort = process.env.CITYLIFE_PORT !== undefined ? Number(process.env.CITYLIFE_PORT) : 9010;
     const BUS_JWT_SECRET = crypto.randomUUID();
+    const db = createDatabase(":memory:");
     const fastifyApp = buildApp({
-      gameState: new GameStateManager(null, null),
+      gameState: new GameStateManager(db, null),
       realtime,
       userClient,
       worldAuthorityClient: worldAuth,
@@ -4386,9 +4541,6 @@ test.describe("Multiplayer Racing Actual-Pair Acceptance (Fastify RealtimeManage
         `http://localhost:${e2ePort}`,
       ],
     });
-
-    const serverAddr = await fastifyApp.listen({ port: serverPort, host: "127.0.0.1" });
-    const actualWsUrl = serverAddr.replace(/^http/, "ws") + "/api/v1/citylife/ws";
 
     const cachedCatalogueBody = JSON.stringify({
       published: true,
@@ -4432,24 +4584,45 @@ test.describe("Multiplayer Racing Actual-Pair Acceptance (Fastify RealtimeManage
     let context2: BrowserContext | null = null;
 
     try {
+      const serverAddr = await fastifyApp.listen({ port: serverPort, host: "127.0.0.1" });
+      const actualWsUrl = serverAddr.replace(/^http/, "ws") + "/api/v1/citylife/ws";
+
       const token1 = jwt.sign(
-        { userId: 70001, id: 70001, sub: 70001, type: "access", roles: ["CITYLIFE_PLAYER"], username: "jamtin" },
+        {
+          userId: 70001,
+          id: 70001,
+          sub: 70001,
+          type: "access",
+          key: "kooker-service-auth",
+          app: "citylife",
+          roles: ["CITYLIFE_PLAYER"],
+          username: "jamtin",
+        },
         BUS_JWT_SECRET,
         { algorithm: "HS256", expiresIn: "1h" },
       );
       const token2 = jwt.sign(
-        { userId: 70002, id: 70002, sub: 70002, type: "access", roles: ["CITYLIFE_PLAYER"], username: "jamtin2" },
+        {
+          userId: 70002,
+          id: 70002,
+          sub: 70002,
+          type: "access",
+          key: "kooker-service-auth",
+          app: "citylife",
+          roles: ["CITYLIFE_PLAYER"],
+          username: "jamtin2",
+        },
         BUS_JWT_SECRET,
         { algorithm: "HS256", expiresIn: "1h" },
       );
 
       context1 = await browser.newContext({ viewport: { width: 1280, height: 720 } });
       const page1 = await context1.newPage();
-      await seedPlayerSession(page1, "jamtin@citylife.local", token1, 70001, actualWsUrl);
+      await seedPlayerSession(page1, "jamtin@citylife.example", token1, 70001, actualWsUrl);
 
       context2 = await browser.newContext({ viewport: { width: 1280, height: 720 } });
       const page2 = await context2.newPage();
-      await seedPlayerSession(page2, "jamtin2@citylife.local", token2, 70002, actualWsUrl);
+      await seedPlayerSession(page2, "jamtin2@citylife.example", token2, 70002, actualWsUrl);
 
       const handleCatalogueRoute = (route: any) =>
         route.fulfill({ status: 200, contentType: "application/json", body: cachedCatalogueBody });
@@ -6188,6 +6361,7 @@ test.describe("Multiplayer Racing Actual-Pair Acceptance (Fastify RealtimeManage
       if (fastifyApp) {
         await fastifyApp.close();
       }
+      db?.close();
       console.log("Bus journey Fastify server cleanly closed.");
     }
   });
