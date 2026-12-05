@@ -1,7 +1,46 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-05T00:58:45.422Z",
+  "updatedAt": "2026-12-05T01:23:02.355Z",
   "runs": [
+    {
+      "runId": 47460918347,
+      "workflowName": "Secret scan",
+      "workflowUrl": "https://github.com/duikindiesee/citylife/actions/runs/47460918347",
+      "event": "pull_request",
+      "branch": "devmain",
+      "sha": "ee36198046e3990a24703d1e0808fc38b93f699c",
+      "commitUrl": "https://github.com/duikindiesee/citylife/commit/ee36198046e3990a24703d1e0808fc38b93f699c",
+      "pullRequestNumbers": "#585",
+      "pullRequestUrl": "https://github.com/duikindiesee/citylife/pull/585",
+      "pullRequests": [
+        {
+          "number": 585,
+          "url": "https://github.com/duikindiesee/citylife/pull/585"
+        }
+      ],
+      "status": "completed",
+      "conclusion": "success",
+      "startedAt": "2026-12-05T01:22:32Z",
+      "completedAt": "2026-12-05T01:22:52Z",
+      "durationSeconds": 20,
+      "runnerSummary": "GitHub Actions 1000013994",
+      "jobs": [
+        {
+          "id": 145485970082,
+          "name": "Gitleaks full-history scan",
+          "status": "completed",
+          "conclusion": "success",
+          "runnerName": "GitHub Actions 1000013994",
+          "runnerGroup": "GitHub Actions",
+          "runnerLabels": [
+            "ubuntu-24.04"
+          ],
+          "startedAt": "2026-12-05T01:22:36Z",
+          "completedAt": "2026-12-05T01:22:51Z",
+          "durationSeconds": 15
+        }
+      ]
+    },
     {
       "runId": 47453281709,
       "workflowName": "Docker",
@@ -13391,45 +13430,6 @@
           "startedAt": "2026-10-14T18:08:06Z",
           "completedAt": "2026-10-14T18:08:38Z",
           "durationSeconds": 32
-        }
-      ]
-    },
-    {
-      "runId": 38607529987,
-      "workflowName": "Secret scan",
-      "workflowUrl": "https://github.com/duikindiesee/citylife/actions/runs/38607529987",
-      "event": "push",
-      "branch": "main",
-      "sha": "f9eeec9970a5d74334ba958963e5f41004690c42",
-      "commitUrl": "https://github.com/duikindiesee/citylife/commit/f9eeec9970a5d74334ba958963e5f41004690c42",
-      "pullRequestNumbers": "#571",
-      "pullRequestUrl": "https://github.com/duikindiesee/citylife/pull/571",
-      "pullRequests": [
-        {
-          "number": 571,
-          "url": "https://github.com/duikindiesee/citylife/pull/571"
-        }
-      ],
-      "status": "completed",
-      "conclusion": "success",
-      "startedAt": "2026-10-14T17:32:37Z",
-      "completedAt": "2026-10-14T17:32:51Z",
-      "durationSeconds": 14,
-      "runnerSummary": "GitHub Actions 1000011235",
-      "jobs": [
-        {
-          "id": 116002141502,
-          "name": "Gitleaks full-history scan",
-          "status": "completed",
-          "conclusion": "success",
-          "runnerName": "GitHub Actions 1000011235",
-          "runnerGroup": "GitHub Actions",
-          "runnerLabels": [
-            "ubuntu-24.04"
-          ],
-          "startedAt": "2026-10-14T17:32:41Z",
-          "completedAt": "2026-10-14T17:32:50Z",
-          "durationSeconds": 9
         }
       ]
     }
