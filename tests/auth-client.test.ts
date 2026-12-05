@@ -1982,4 +1982,67 @@ describe("AuthClient (Wave 1 browser deviceId binding & refresh compatibility)",
       sibling.dispose();
     }
   });
+
+  it("notifies subscribe() listeners on login and 401/403 refresh invalidation while preserving deviceId", async () => {
+    for (const status of [401, 403] as const) {
+      const ls = createMemoryStorage();
+      const ss = createMemoryStorage();
+      vi.stubGlobal("localStorage", ls);
+      vi.stubGlobal("sessionStorage", ss);
+
+      let now = 1_000_000_000;
+      const access = fakeJwtWithDeviceId(now + 1000, "dev-sub", "sub@example.invalid");
+      const refresh = fakeJwtWithDeviceId(now + 86_400_000, "dev-sub", "sub@example.invalid");
+
+      vi.stubGlobal("fetch", async (url: string) => {
+        if (url.includes("/auth/basic")) {
+          return {
+            ok: true,
+            status: 200,
+            json: async () => ({
+              accessToken: access,
+              refreshToken: refresh,
+              user: { name: "Subscriber" },
+            }),
+          };
+        }
+        if (url === KOOKER_REFRESH_PATH) {
+          return {
+            ok: false,
+            status,
+            json: async () => ({ message: "rejected" }),
+          };
+        }
+        if (url === KOOKER_COOKIE_PATH || url === KOOKER_CLEAR_PATH) {
+          return { ok: true, status: 200, json: async () => ({}) };
+        }
+        return { ok: false, status: 404, json: async () => ({}) };
+      });
+
+      const client = new AuthClient({ now: () => now });
+      const events: boolean[] = [];
+      const unsubscribe = client.subscribe((authed) => {
+        events.push(authed);
+      });
+
+      await client.login("sub@example.invalid", "pw");
+      const savedDeviceId = ls.getItem(DEVICE_ID_STORAGE_KEY);
+      expect(savedDeviceId).toBeTruthy();
+      expect(events).toEqual([true]);
+
+      now += 120_000;
+      const tok = await client.getValidToken();
+      expect(tok).toBeNull();
+      expect(events).toEqual([true, false]);
+      expect(ls.getItem(DEVICE_ID_STORAGE_KEY)).toBe(savedDeviceId);
+      expect(ss.getItem("citylife.session.v5")).toBeNull();
+
+      unsubscribe();
+      await client.login("sub@example.invalid", "pw");
+      // No further events after unsubscribe
+      expect(events).toEqual([true, false]);
+
+      client.dispose();
+    }
+  });
 });

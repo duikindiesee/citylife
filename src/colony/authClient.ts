@@ -48,6 +48,7 @@ export type LoginFailure = {
   accountState?: LoginAccountState;
 };
 export type LoginResult = { ok: true } | LoginFailure;
+export type AuthStateListener = (authenticated: boolean) => void;
 
 /**
  * Map a non-OK auth response (HTTP status + parsed JSON body) to a {@link LoginResult}. Pure and
@@ -317,6 +318,7 @@ export class AuthClient {
   private activeIssueController: AbortController | null = null;
   private activeClearController: AbortController | null = null;
   private cookieOpChain: Promise<any> = Promise.resolve();
+  private listeners = new Set<AuthStateListener>();
 
   constructor(opts?: { now?: () => number }) {
     this.now = opts?.now ?? (() => Date.now());
@@ -325,12 +327,31 @@ export class AuthClient {
     this.installBugValidatorAuthority();
   }
 
+  subscribe(listener: AuthStateListener): () => void {
+    this.listeners.add(listener);
+    return () => {
+      this.listeners.delete(listener);
+    };
+  }
+
+  private notifyListeners(): void {
+    const authed = this.isAuthenticated;
+    for (const listener of Array.from(this.listeners)) {
+      try {
+        listener(authed);
+      } catch {
+        /* isolate listener failures */
+      }
+    }
+  }
+
   dispose(): void {
     activeAuthClients.delete(this);
   }
 
   /** Synchronously clear this instance's session, increment generation, abort active issue, and cancel in-flight refresh. */
   invalidateInstance(): void {
+    const hadSession = this.session !== null;
     this.session = null;
     this.installBugValidatorAuthority();
     this.sessionGeneration++;
@@ -343,6 +364,9 @@ export class AuthClient {
       sessionStorage.removeItem(STORAGE_KEY);
     } catch {
       /* no storage */
+    }
+    if (hadSession) {
+      this.notifyListeners();
     }
   }
 
@@ -445,6 +469,7 @@ export class AuthClient {
       };
       this.persist();
       this.installBugValidatorAuthority();
+      this.notifyListeners();
 
       // Synchronize/invalidate other active instances so they reflect the new session and abort stale refreshes
       for (const client of activeAuthClients) {
@@ -456,6 +481,7 @@ export class AuthClient {
             client.activeIssueController = null;
           }
           client.session = this.session;
+          client.notifyListeners();
         }
       }
 
@@ -778,6 +804,7 @@ export class AuthClient {
               client.activeIssueController = null;
             }
             client.session = this.session;
+            client.notifyListeners();
           }
         }
 
