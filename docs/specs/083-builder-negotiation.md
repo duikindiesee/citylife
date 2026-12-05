@@ -1,7 +1,7 @@
 # Spec 083 — Viw the Builder and the construction negotiation
 
 - status: proposed
-- proposed-by: irwin (operator directive 2026-06-12) + claude (architect)
+- proposed-by: operator (operator directive 2026-06-12) + claude (architect)
 - date: 2026-06-12
 - depends-on: 077 (blueprint DSL + builder), 082 (Kookerbook), shapes 079 (commerce + wallets)
 

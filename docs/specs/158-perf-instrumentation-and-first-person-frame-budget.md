@@ -69,7 +69,7 @@ The input track is recorded anyway for a future physics-determinism harness.
 
 ## 3. Measured findings (PERF.FP.JITTER.1)
 
-Machine: kooker1, AMD Radeon iGPU, ANGLE/D3D11, headless Chromium with
+Machine: <self-hosted-gpu-host>, AMD Radeon iGPU, ANGLE/D3D11, headless Chromium with
 `--enable-gpu --use-angle=d3d11 --ignore-gpu-blocklist`, viewport 1600x900, seed 4242,
 12-second canonical walk, 60 warm-up frames discarded. Renderer string verified as hardware
 on every run (a SwiftShader number is refused by the harness).

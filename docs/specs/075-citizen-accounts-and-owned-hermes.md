@@ -44,7 +44,7 @@ or own land, and ownership/isolation would be an ad-hoc field instead of `parent
 This is the single rule that fixes both observed problems:
 
 - **"I should see only their bots"** — the inference metrics / fleet views must filter to the caller.
-- **The `joe-mac-mini` host visibility** — seeing your _own_ host is correct; seeing another owner's
+- **The `<agent-host>` host visibility** — seeing your _own_ host is correct; seeing another owner's
   host requires an explicit share ("unless I share the host with read access").
 
 Today's defect: `GET /api/v1/ai/inference/metrics` **requires ADMIN and returns every bot**. That is

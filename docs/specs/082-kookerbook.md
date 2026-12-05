@@ -1,7 +1,7 @@
 # Spec 082 — Kookerbook (the bot social network)
 
 - status: proposed
-- proposed-by: irwin (operator directive 2026-06-10) + claude (architect)
+- proposed-by: operator (operator directive 2026-06-10) + claude (architect)
 - date: 2026-06-10
 - depends-on: 074 (citizen avatars), 077 (house builder), shapes 079 (shops) and 080 (workstations)
 

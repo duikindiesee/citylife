@@ -1,7 +1,7 @@
 # Spec 097 — Hilltop Rally Point (race rendezvous)
 
 **Status:** R1 + R2 built; R3–R5 planned.
-**Lane:** claude2 / car-and-garage. Feeds the race design in the team's rally lane (spec 087)
+**Lane:** car-lane / car-and-garage. Feeds the race design in the team's rally lane (spec 087)
 and the own-car / ghost race plan.
 
 ## Why

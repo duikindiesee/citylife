@@ -7,7 +7,7 @@
 
 ## Why this exists
 
-Irwin called out the top-of-screen controls: when the screen is clicked or explored, the current upper UI shows several technical toggles together — camera height/preset, `Biome`, `Buildable`, `Elevation`, district/street concepts, race controls, liveability, and snapshot. The controls work, but the player cannot immediately tell which buttons are:
+the operator called out the top-of-screen controls: when the screen is clicked or explored, the current upper UI shows several technical toggles together — camera height/preset, `Biome`, `Buildable`, `Elevation`, district/street concepts, race controls, liveability, and snapshot. The controls work, but the player cannot immediately tell which buttons are:
 
 - **camera scale**: Street / District / Planet;
 - **world lens**: Biome / Buildable / Elevation;
@@ -115,7 +115,7 @@ Guardrail: only the first three exist today. `Streets`, `Districts`, `People`, a
 
 ## Should the controls fly away?
 
-Irwin asked whether the controls maybe should move/fly away. The answer from this research is: **yes, but only the heavy controls should fly away — the active read should stay.**
+the operator asked whether the controls maybe should move/fly away. The answer from this research is: **yes, but only the heavy controls should fly away — the active read should stay.**
 
 Recommended behavior:
 
@@ -336,4 +336,4 @@ Do not add more top-row buttons for district/street/POI/signage. Instead:
 3. Collapse advanced lens choices into a fly-away tray.
 4. Keep future district/street overlays behind the phase/spec gates and add them as lenses only after their deterministic read-model exists.
 
-The target is not a bigger toolbar. The target is a **small world lens** that lets Irwin quickly see Natural / Build sites / Height now, and Streets / Districts / People / Night later, without the UI fighting the open-world view.
+The target is not a bigger toolbar. The target is a **small world lens** that lets the operator quickly see Natural / Build sites / Height now, and Streets / Districts / People / Night later, without the UI fighting the open-world view.

@@ -1,6 +1,6 @@
 # Research — Tuner-culture (NFS Underground + Street Rod) features for CityLife
 
-Source: Gemini Deep Research (Ultra), 2026-06-26, kicked off by the lead at Irwin's direction. Full verbatim report saved to Drive: "Tuner Culture Game Design" (docs.google.com/document/d/1TxiydrPdmN7gr4GGzi5TCFKbCPk5Ws0ZMJm244gcwz8). This doc = the organised, CityLife-scoped version (the citylife way: dated research doc -> scoped slices).
+Source: Gemini Deep Research (Ultra), 2026-06-26, kicked off by the lead at the operator's direction. Full verbatim report saved to Drive: "Tuner Culture Game Design" (<external-design-doc>). This doc = the organised, CityLife-scoped version (the citylife way: dated research doc -> scoped slices).
 
 ## TL;DR
 

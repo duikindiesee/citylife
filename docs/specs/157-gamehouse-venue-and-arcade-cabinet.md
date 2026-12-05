@@ -21,7 +21,7 @@
 
 CityLife needs a player-facing, CityLife-owned arcade venue so a later slice can
 attach a same-origin game surface whose score is derived only from a validated
-CityLife JWT. The public `alice.kooker.co.za` demo stays a separate public site
+CityLife JWT. The public `alice.example.invalid` demo stays a separate public site
 and is never embedded with CityLife credentials.
 
 ## 2. Mechanic

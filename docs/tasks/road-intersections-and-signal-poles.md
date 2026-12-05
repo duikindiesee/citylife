@@ -10,13 +10,13 @@
 
 ### A. Signal Pole In Carriageway & Crosswalk Area
 
-- In [`src/colony/render/roadJunctions.ts`](file:///c:/workstreams/citylife-road-racing/src/colony/render/roadJunctions.ts), `junctionFurniture()` attempted to place cantilever traffic signal poles via `placeClear()`.
+- In [`src/colony/render/roadJunctions.ts`](../../src/colony/render/roadJunctions.ts), `junctionFurniture()` attempted to place cantilever traffic signal poles via `placeClear()`.
 - The clearance buffer was set to `a.half + 0.4` cells (only 1.6m from lane centerline).
 - On angled intersections or where road mouths flared, this tight margin caused the vertical stanchion to be planted directly in the pedestrian crosswalk or on the asphalt/curb boundary where vehicles turn.
 
 ### B. Crosswalk Stripes Painted Across Raw Terrain & Transverse Cuts
 
-- In [`src/colony/render/junctionCap.ts`](file:///c:/workstreams/citylife-road-racing/src/colony/render/junctionCap.ts), `capKerbPaintSegments()` matched kerb runs based purely on radial distance without verifying the segment direction vector relative to the arm heading. On complex junctions, this generated diagonal kerb lines cutting across the asphalt carriageway.
+- In [`src/colony/render/junctionCap.ts`](../../src/colony/render/junctionCap.ts), `capKerbPaintSegments()` matched kerb runs based purely on radial distance without verifying the segment direction vector relative to the arm heading. On complex junctions, this generated diagonal kerb lines cutting across the asphalt carriageway.
 - Zebra stripes used oversized proportions (1.3 cells / 5.2m depth, 0.16 / 1.28m stripe width), dominating junction mouths.
 
 ### C. Duplicate Signal Hardware & Oversized Masts

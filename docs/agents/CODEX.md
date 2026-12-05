@@ -9,10 +9,10 @@ no secrets, protected main branches).
 
 ## Setup
 
-- Make YOUR OWN clones under D:\infra\codex\ — never edit the existing working checkouts under
-  D:\infra (other agents and the operator use those):
-  - git clone https://github.com/duikindiesee/kooker-service-user D:\infra\codex\kooker-service-user
-  - git clone https://github.com/duikindiesee/kooker-service-ledger D:\infra\codex\kooker-service-ledger
+- Make YOUR OWN clones under <lane-b-workspace>/ — never edit the existing working checkouts under
+  <infra-root> (other agents and the operator use those):
+  - git clone https://github.com/duikindiesee/kooker-service-user <lane-b-workspace>/kooker-service-user
+  - git clone https://github.com/duikindiesee/kooker-service-ledger <lane-b-workspace>/kooker-service-ledger
 - Branch per task: codex/<task-id>-<slug>, cut from the repo's default branch. Push the branch and
   open a PR with a clear description. NEVER merge your own PRs — the operator reviews.
 - Commit messages must be CI-SAFE: no double quotes, no brackets, no colon-bullet lines (kooker CI
@@ -22,7 +22,7 @@ no secrets, protected main branches).
 
 ## CX-1 — citylife blueprints endpoint (kooker-service-user) · codex/cx1-citylife-blueprints
 
-The citylife client (src/colony/bot/blueprintStore.ts in duikland/citylife) ALREADY calls this
+The citylife client (src/colony/bot/blueprintStore.ts in duikindiesee/citylife) ALREADY calls this
 contract and tolerates its absence. Implement exactly:
 
 - PUT /api/v1/citylife/blueprints — auth: a kooker player JWT (the existing filter chain). Body
@@ -43,7 +43,7 @@ contract and tolerates its absence. Implement exactly:
 ## CX-2 — citylife commercial + kookerbook persistence (kooker-service-user) · codex/cx2-citylife-commercial
 
 Same pattern as CX-1, two more per-user keyed stores the citylife client will call (contracts in
-duikland/citylife docs/specs/079-commercial-plots-and-shops.md and 082-kookerbook.md):
+duikindiesee/citylife docs/specs/079-commercial-plots-and-shops.md and 082-kookerbook.md):
 
 - PUT/GET /api/v1/citylife/commercial — map keyed by parcelId: { ownerCitizenId, shopKind,
   listing } (listing is a screened single-line DSL string, same validation approach as CX-1).
@@ -56,7 +56,7 @@ duikland/citylife docs/specs/079-commercial-plots-and-shops.md and 082-kookerboo
 
 ## CX-3 — ledger hardening for shop checkout (kooker-service-ledger) · codex/cx3-ledger-checkout
 
-Spec 079-P5 (duikland/citylife docs/specs/079) posts shop sales as double-entry transactions.
+Spec 079-P5 (duikindiesee/citylife docs/specs/079) posts shop sales as double-entry transactions.
 Verify and harden:
 
 - Confirm POST /api/ledger/transactions and GET /api/ledger/wallets/{ownerId}/balances are
@@ -71,7 +71,7 @@ Verify and harden:
 
 ## CX-4 (stretch) — bot workstation serving (kooker-agents + kooker-bot-spawner) · codex/cx4-workstations
 
-Spec 080 (duikland/citylife docs/specs/080-bot-workstations.md): give each spawned bot pod a
+Spec 080 (duikindiesee/citylife docs/specs/080-bot-workstations.md): give each spawned bot pod a
 static web server over a www directory on its home volume (in the kooker-agents hermes image),
 expose it on the per-bot Service via the spawner, and document (do not apply) the NetworkPolicy
 change needed in kooker-infra. Only start this after CX-1..CX-3 are in PR. Two repos, one branch

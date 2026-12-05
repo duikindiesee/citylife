@@ -1,7 +1,7 @@
 # Spec 084 — World v2: the 10x estate
 
 - status: accepted (design-council synthesis, 2026-06-12)
-- proposed-by: irwin (operator directive: size the world up ~10x, masterplanned LARGE plots, high-quality
+- proposed-by: operator (operator directive: size the world up ~10x, masterplanned LARGE plots, high-quality
   road types, builder adapts to new sizes) + an 11-agent design council (4 mappers, 3 designers from
   different lenses, 3 adversarial judges, 1 synthesizer; the engineering-headroom design won 2 of 3
   verdicts and was corrected against a fresh code-verification pass)

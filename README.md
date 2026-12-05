@@ -55,6 +55,8 @@ Before submitting a change, run:
 
 ```bash
 npm run typecheck
+npm run validate
+npm run public-safety
 npm test
 npm run build
 ```
@@ -66,7 +68,36 @@ npm run build
 | `/`                | Current CityLife world                   |
 | `/builder.html`    | World and asset builder tools            |
 | `/kookerbook.html` | In-world reference experience            |
+| `/ask-kooker.html` | Ask-Kooker Q&A board (`/ask` in nginx)   |
 | `/town.html`       | Legacy town build retained for reference |
+
+## Wave 4 Multiplayer & Shared Services
+
+Wave 4 integrates the browser client (`src/colony/`) with `citylife-server` and the Kooker shared services behind same-origin Vite (`:5188`) and production Nginx (`:80`) proxies:
+
+- **Starter World Gate (`seed-4242`)**: `StarterWorldGate` validates the published `citylife.starter-parcel-manifest/v1` catalogue from `GET /kooker/api/v1/citylife/worlds/seed-4242/starter-catalogue` before mounting `ColonyRuntime`.
+- **Auth & HttpOnly Cookie WS**: `AuthClient` (`citylife.session.v5`) exchanges credentials via `/kooker/api/auth/basic`, mints a host-only HttpOnly session cookie via `/api/v1/citylife/auth/cookie`, and connects `MultiplayerClient` (`protocolVersion: 2`) over queryless WebSockets (`/api/v1/citylife/ws`, proxied upstream to `/api/v1/citylife/browser-ws`).
+- **Showroom 250 KCO & Wallet**: `ShowroomOverlay` renders the Karoo Motors lineup (`karoo-vonk-11` 250 KCO planned baseline, `karoo-x19-targa`, `karoo-kaap-gt-v8`) using server-quoted prices from `kooker-service-user`, `Idempotency-Key` purchases, and `GET /kooker/api/ledger/me/wallet`.
+- **LedgerSync, Friends & Party Race HUD**: `LedgerSync` (`citylife.ledgersync.queue.v1`) mirrors in-game double-entry ledger moves to `kooker-service-ledger`; `TopbarMenu` (`Friends` tab) and `MultiplayerStatusHUD` manage room invites and `PartyRaceState`; `BuildStamp` surfaces build metadata and diagnostic pose coordinates.
+
+See [`docs/WAVE4-MULTIPLAYER-AND-SHARED-SERVICES.md`](docs/WAVE4-MULTIPLAYER-AND-SHARED-SERVICES.md) for the full contracts, ops runbook, and all 5 UML diagrams.
+
+```mermaid
+flowchart TB
+    SPA["CityLife SPA (AuthGate -> StarterWorldGate seed-4242 -> ColonyApp)"]
+    Vite["Vite Dev :5188 (/api/v1/citylife/*, /ws -> 127.0.0.1:9010)"]
+    Nginx["Nginx Prod :80 BFF (/api/v1/citylife/{auth/cookie,auth/clear,ws})"]
+    GW["Gateway Proxy (/kooker/* -> KOOKER_GATEWAY)"]
+    Srv["citylife-server (local :9010 or upstream /browser-ws)"]
+    Shared["Kooker Services (auth, user, ledger, ai, social)"]
+
+    SPA -->|"Dev: cookie + WS"| Vite
+    SPA -->|"Prod: cookie + queryless WS"| Nginx
+    SPA -->|"Bearer JWT API calls"| GW
+    Vite -->|"Direct proxy to 127.0.0.1:9010"| Srv
+    Nginx -->|"KOOKER_GATEWAY + /browser-ws + Host citylife-ws.internal"| Srv
+    GW --> Shared
+```
 
 ## Architecture at a glance
 

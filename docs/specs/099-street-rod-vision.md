@@ -1,7 +1,7 @@
 # Spec 099 — Street Rod: the CityLife North-Star
 
 > This is the WHY behind CityLife. Every other spec is a means to this end.
-> Both lanes (the claude2 "Streed Rod" car/garage lane and the team-lead Joe/Jack world lane)
+> Both lanes (the car-lane "Streed Rod" car/garage lane and the team-lead Joe/Jack world lane)
 > and every bot should read this and ask: "does my slice ladder toward the night meetup and the race?"
 
 ## One line
@@ -23,7 +23,7 @@ From the classic Street Rod game, the parts that matter:
 
 ## The personal anchor
 
-Irwin's brother is **building a real car right now**. CityLife should echo that — the in-game car you tune is a nod to the one in his driveway, and the first two characters in the world are the two brothers.
+the operator's brother is **building a real car right now**. CityLife should echo that — the in-game car you tune is a nod to the one in his driveway, and the first two characters in the world are the two brothers.
 
 ## The core loop (spelled out)
 
@@ -38,7 +38,7 @@ Irwin's brother is **building a real car right now**. CityLife should echo that 
 
 | Lane                                                          | Builds                                                                                                                                   | The part of the vision it serves                     |
 | ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
-| **Brother's lane** (claude2 / Streed Rod, `D:\infra\claude2`) | cars, garage, car build + **engine upgrades**, racing / rally, roads + grading, vehicles-ride-the-road + **ramp**, the night/social side | the _driving, tuning, and racing_                    |
+| **Brother's lane** (car-lane / Streed Rod, `<car-lane-worktree>`) | cars, garage, car build + **engine upgrades**, racing / rally, roads + grading, vehicles-ride-the-road + **ramp**, the night/social side | the _driving, tuning, and racing_                    |
 | **Team-lead lane** (Joe / Jack)                               | the world + the **PlacedArtifact catalog / Kookerbook**, in-world **characters**, houses, plots, first-person / mobile / UI              | the _classifieds spine, the world, and who shows up_ |
 
 **The seam (where the lanes meet):**
@@ -73,7 +73,7 @@ Lanes stay in their seams: the team-lead bots never touch roads / `gradeRoadsInt
 - Determinism (no `Math.random` / `Date.now` in the sim tick), `isPublicSafe`, and small/tested PRs still hold.
 - Lanes stay in their seams (no cross-edits across the roads/cars vs catalog/world boundary).
 
-## Open questions (for Irwin)
+## Open questions (for the operator)
 
 - **Engine depth:** arcade stats, or a deeper real-ish parts model (block / carb / cam)?
 - **Classifieds source:** AI-seeded listings, player-listed, or both?

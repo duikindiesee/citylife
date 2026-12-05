@@ -1,6 +1,6 @@
 # CityLife — Team lanes + way of work
 
-CityLife is built by three coding lanes on one repo, on protected `main` (PRs + review only). This
+CityLife is built by three coding lanes on one repo, integrating onto `devmain` and shipping to protected `main` via `devmain -> main` promotion PRs (reviewed by the merge gate). This
 doc is the in-repo source of truth for who owns what, how the lanes avoid collisions, the cadence
 they run on, and how work gets reviewed and merged. The active phase plan is
 [PHASE-1-street-rod.md](PHASE-1-street-rod.md); the north-star is [EPIC-street-rod.md](EPIC-street-rod.md).

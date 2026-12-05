@@ -1,7 +1,7 @@
 # Spec 074 — Citizen Avatar Bot
 
 - status: built
-- proposed-by: irwin (operator directive) + claude (architect)
+- proposed-by: operator (operator directive) + claude (architect)
 - date: 2026-06-02
 - depends-on: 035 (Founders Hall + roster), 011 (Civic Pulse — liveability the bot can see)
 
@@ -65,7 +65,7 @@ When the Border Patrol approves a household, the colony provisions a **citizen a
 ## Acceptance
 
 - A new spec file `docs/specs/proposed/074-citizen-avatar-bot.md` exists in BOTH queues
-  (`docs/specs/proposed/` and `D:\infra\projects\citylife-specs\proposed\`).
+  (`docs/specs/proposed/` and `<external-spec-mirror>/proposed/`).
 - `src/colony/bot/firstPersonView.ts` exports `firstPersonView(state, citizenId)` returning a
   typed `FirstPersonView` JSON (house, neighbours, nearest jobs, nearest civics, mood). Tests in
   `tests/bot.firstPerson.test.ts` cover: a citizen sees their house; their nearest non-water road;
@@ -85,8 +85,8 @@ When the Border Patrol approves a household, the colony provisions a **citizen a
 
 ## Out of scope this slice
 
-- Actual `kooker-user` provisioning (PR against kooker-user repo, joekookerbot merges).
-- Actual `POST /bots/provision` call (PR against kooker-bot-spawner, joekookerbot merges).
+- Actual `kooker-user` provisioning (PR against kooker-user repo, the merge-gate reviewer merges).
+- Actual `POST /bots/provision` call (PR against kooker-bot-spawner, the merge-gate reviewer merges).
 - The NetworkPolicy + ConfigMap (lives in the kooker-infra repo).
 - The governor loop reading vision (the next slice — once we can prove a pod is up).
 
