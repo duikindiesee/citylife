@@ -135,6 +135,14 @@ integrating onto `devmain` and shipping to protected `main` via `devmain -> main
 ### 10. Specs Registry
 
 - **[specs/README.md](specs/README.md)** — Complete index of all 179 numbered specifications across `specs/*.md` (`100`) and `specs/built/*.md` (`79`), plus the [Visual Artifact Standard](specs/VISUAL-STANDARD.md).
+- **[specs/180-picket-fence-and-garage-first-starter-home.md](specs/180-picket-fence-and-garage-first-starter-home.md)** — Opt-in starter garage, parcel fence rendering, real-world plot tiers, For Sale boards, and sloped-plot earthworks (local dev testbed).
+
+### 11. Assets
+
+| Document | Summary |
+| --- | --- |
+| [assets/ASSET-INVENTORY.md](assets/ASSET-INVENTORY.md) | Checked-in GLB inventory and generated asset provenance |
+| [assets/new-asset-bounds.md](assets/new-asset-bounds.md) | Measured GLB world-space bounds for the picket-fence kit and starter garage |
 
 ---
 
