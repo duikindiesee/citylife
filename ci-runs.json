@@ -1,7 +1,46 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-05T01:23:02.355Z",
+  "updatedAt": "2026-12-05T01:23:51.607Z",
   "runs": [
+    {
+      "runId": 47460918592,
+      "workflowName": "Build CityLife Debug APK",
+      "workflowUrl": "https://github.com/duikindiesee/citylife/actions/runs/47460918592",
+      "event": "pull_request",
+      "branch": "devmain",
+      "sha": "ee36198046e3990a24703d1e0808fc38b93f699c",
+      "commitUrl": "https://github.com/duikindiesee/citylife/commit/ee36198046e3990a24703d1e0808fc38b93f699c",
+      "pullRequestNumbers": "#585",
+      "pullRequestUrl": "https://github.com/duikindiesee/citylife/pull/585",
+      "pullRequests": [
+        {
+          "number": 585,
+          "url": "https://github.com/duikindiesee/citylife/pull/585"
+        }
+      ],
+      "status": "completed",
+      "conclusion": "success",
+      "startedAt": "2026-12-05T01:22:32Z",
+      "completedAt": "2026-12-05T01:23:41Z",
+      "durationSeconds": 69,
+      "runnerSummary": "GitHub Actions 1000013995",
+      "jobs": [
+        {
+          "id": 145485970575,
+          "name": "build",
+          "status": "completed",
+          "conclusion": "success",
+          "runnerName": "GitHub Actions 1000013995",
+          "runnerGroup": "GitHub Actions",
+          "runnerLabels": [
+            "ubuntu-latest"
+          ],
+          "startedAt": "2026-12-05T01:22:35Z",
+          "completedAt": "2026-12-05T01:23:41Z",
+          "durationSeconds": 66
+        }
+      ]
+    },
     {
       "runId": 47460918347,
       "workflowName": "Secret scan",
@@ -13337,99 +13376,6 @@
           "startedAt": "2026-10-14T17:33:04Z",
           "completedAt": "2026-10-14T17:33:12Z",
           "durationSeconds": 8
-        }
-      ]
-    },
-    {
-      "runId": 38607530975,
-      "workflowName": "Docker",
-      "workflowUrl": "https://github.com/duikindiesee/citylife/actions/runs/38607530975",
-      "event": "push",
-      "branch": "main",
-      "sha": "f9eeec9970a5d74334ba958963e5f41004690c42",
-      "commitUrl": "https://github.com/duikindiesee/citylife/commit/f9eeec9970a5d74334ba958963e5f41004690c42",
-      "pullRequestNumbers": "#571",
-      "pullRequestUrl": "https://github.com/duikindiesee/citylife/pull/571",
-      "pullRequests": [
-        {
-          "number": 571,
-          "url": "https://github.com/duikindiesee/citylife/pull/571"
-        }
-      ],
-      "status": "completed",
-      "conclusion": "failure",
-      "startedAt": "2026-10-14T17:32:37Z",
-      "completedAt": "2026-10-14T18:08:39Z",
-      "durationSeconds": 2162,
-      "runnerSummary": "kooker1-org-docker-2, GitHub Actions 1000011240, kooker1-org-docker-1",
-      "jobs": [
-        {
-          "id": 116002147921,
-          "name": "version-bump / bump",
-          "status": "completed",
-          "conclusion": "success",
-          "runnerName": "kooker1-org-docker-2",
-          "runnerGroup": "trusted-kooker1",
-          "runnerLabels": [
-            "self-hosted",
-            "Linux",
-            "X64",
-            "kooker1-org",
-            "docker"
-          ],
-          "startedAt": "2026-10-14T17:32:42Z",
-          "completedAt": "2026-10-14T17:33:13Z",
-          "durationSeconds": 31
-        },
-        {
-          "id": 116002424850,
-          "name": "build-and-push",
-          "status": "completed",
-          "conclusion": "success",
-          "runnerName": "GitHub Actions 1000011240",
-          "runnerGroup": "GitHub Actions",
-          "runnerLabels": [
-            "ubuntu-latest"
-          ],
-          "startedAt": "2026-10-14T17:33:16Z",
-          "completedAt": "2026-10-14T18:05:31Z",
-          "durationSeconds": 1935
-        },
-        {
-          "id": 116018120075,
-          "name": "retention / prune-ghcr",
-          "status": "completed",
-          "conclusion": "success",
-          "runnerName": "kooker1-org-docker-1",
-          "runnerGroup": "trusted-kooker1",
-          "runnerLabels": [
-            "self-hosted",
-            "Linux",
-            "X64",
-            "kooker1-org",
-            "docker"
-          ],
-          "startedAt": "2026-10-14T18:07:49Z",
-          "completedAt": "2026-10-14T18:08:03Z",
-          "durationSeconds": 14
-        },
-        {
-          "id": 116018120161,
-          "name": "deploy / sync",
-          "status": "completed",
-          "conclusion": "failure",
-          "runnerName": "kooker1-org-docker-1",
-          "runnerGroup": "trusted-kooker1",
-          "runnerLabels": [
-            "self-hosted",
-            "Linux",
-            "X64",
-            "kooker1-org",
-            "docker"
-          ],
-          "startedAt": "2026-10-14T18:08:06Z",
-          "completedAt": "2026-10-14T18:08:38Z",
-          "durationSeconds": 32
         }
       ]
     }
