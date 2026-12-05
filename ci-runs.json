@@ -1,7 +1,86 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-05T02:08:21.922Z",
+  "updatedAt": "2026-12-05T02:08:33.099Z",
   "runs": [
+    {
+      "runId": 47460918599,
+      "workflowName": "CI",
+      "workflowUrl": "https://github.com/duikindiesee/citylife/actions/runs/47460918599",
+      "event": "pull_request",
+      "branch": "devmain",
+      "sha": "ee36198046e3990a24703d1e0808fc38b93f699c",
+      "commitUrl": "https://github.com/duikindiesee/citylife/commit/ee36198046e3990a24703d1e0808fc38b93f699c",
+      "pullRequestNumbers": "#585",
+      "pullRequestUrl": "https://github.com/duikindiesee/citylife/pull/585",
+      "pullRequests": [
+        {
+          "number": 585,
+          "url": "https://github.com/duikindiesee/citylife/pull/585"
+        }
+      ],
+      "status": "completed",
+      "conclusion": "failure",
+      "startedAt": "2026-12-05T01:22:32Z",
+      "completedAt": "2026-12-05T02:08:22Z",
+      "durationSeconds": 2750,
+      "runnerSummary": "kooker2-citylife-cpu-2, kooker1-citylife-gpu",
+      "jobs": [
+        {
+          "id": 145485970742,
+          "name": "unit-and-build",
+          "status": "completed",
+          "conclusion": "failure",
+          "runnerName": "kooker2-citylife-cpu-2",
+          "runnerGroup": "Default",
+          "runnerLabels": [
+            "self-hosted",
+            "Windows",
+            "X64",
+            "citylife-cpu",
+            "kooker2-cpu"
+          ],
+          "startedAt": "2026-12-05T01:22:36Z",
+          "completedAt": "2026-12-05T01:54:38Z",
+          "durationSeconds": 1922
+        },
+        {
+          "id": 145485970999,
+          "name": "e2e-browser",
+          "status": "completed",
+          "conclusion": "success",
+          "runnerName": "kooker1-citylife-gpu",
+          "runnerGroup": "Default",
+          "runnerLabels": [
+            "self-hosted",
+            "Windows",
+            "X64",
+            "citylife-webgl",
+            "kooker1-gpu"
+          ],
+          "startedAt": "2026-12-05T01:22:36Z",
+          "completedAt": "2026-12-05T02:08:10Z",
+          "durationSeconds": 2734
+        },
+        {
+          "id": 145501767831,
+          "name": "verify",
+          "status": "completed",
+          "conclusion": "failure",
+          "runnerName": "kooker2-citylife-cpu-2",
+          "runnerGroup": "Default",
+          "runnerLabels": [
+            "self-hosted",
+            "Windows",
+            "X64",
+            "citylife-cpu",
+            "kooker2-cpu"
+          ],
+          "startedAt": "2026-12-05T02:08:13Z",
+          "completedAt": "2026-12-05T02:08:22Z",
+          "durationSeconds": 9
+        }
+      ]
+    },
     {
       "runId": 47460918592,
       "workflowName": "Build CityLife Debug APK",
@@ -13333,85 +13412,6 @@
           "startedAt": "2026-10-14T17:33:03Z",
           "completedAt": "2026-10-14T17:34:02Z",
           "durationSeconds": 59
-        }
-      ]
-    },
-    {
-      "runId": 38607582987,
-      "workflowName": "CI",
-      "workflowUrl": "https://github.com/duikindiesee/citylife/actions/runs/38607582987",
-      "event": "pull_request",
-      "branch": "chore/bump-0.60.7",
-      "sha": "b249fe30ba9e68b0b6ca58dca35f78e5c7ec51e6",
-      "commitUrl": "https://github.com/duikindiesee/citylife/commit/b249fe30ba9e68b0b6ca58dca35f78e5c7ec51e6",
-      "pullRequestNumbers": "#572",
-      "pullRequestUrl": "https://github.com/duikindiesee/citylife/pull/572",
-      "pullRequests": [
-        {
-          "number": 572,
-          "url": "https://github.com/duikindiesee/citylife/pull/572"
-        }
-      ],
-      "status": "completed",
-      "conclusion": "failure",
-      "startedAt": "2026-10-14T17:32:59Z",
-      "completedAt": "2026-10-14T18:46:54Z",
-      "durationSeconds": 4435,
-      "runnerSummary": "kooker2-citylife-cpu-2, kooker1-citylife-gpu",
-      "jobs": [
-        {
-          "id": 116002320773,
-          "name": "unit-and-build",
-          "status": "completed",
-          "conclusion": "failure",
-          "runnerName": "kooker2-citylife-cpu-2",
-          "runnerGroup": "Default",
-          "runnerLabels": [
-            "self-hosted",
-            "Windows",
-            "X64",
-            "citylife-cpu",
-            "kooker2-cpu"
-          ],
-          "startedAt": "2026-10-14T17:36:58Z",
-          "completedAt": "2026-10-14T18:05:37Z",
-          "durationSeconds": 1719
-        },
-        {
-          "id": 116002320858,
-          "name": "e2e-browser",
-          "status": "completed",
-          "conclusion": "success",
-          "runnerName": "kooker1-citylife-gpu",
-          "runnerGroup": "Default",
-          "runnerLabels": [
-            "self-hosted",
-            "Windows",
-            "X64",
-            "citylife-webgl",
-            "kooker1-gpu"
-          ],
-          "startedAt": "2026-10-14T18:09:24Z",
-          "completedAt": "2026-10-14T18:46:41Z",
-          "durationSeconds": 2237
-        },
-        {
-          "id": 116038045223,
-          "name": "verify",
-          "status": "completed",
-          "conclusion": "failure",
-          "runnerName": "kooker2-citylife-cpu-2",
-          "runnerGroup": "Default",
-          "runnerLabels": [
-            "self-hosted",
-            "Windows",
-            "X64",
-            "citylife-cpu",
-            "kooker2-cpu"
-          ],
-          "startedAt": "2026-10-14T18:46:44Z",
-          "completedAt": "2026-10-14T18:46:54Z",
-          "durationSeconds": 10
         }
       ]
     }
