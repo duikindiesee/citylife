@@ -27,7 +27,7 @@ The AI decides _what_ to build or change; the review routine decides _how_ and v
 
 ---
 
-## Active, Proposed, Building & Under-Review Specifications (48)
+## Active, Proposed, Building & Under-Review Specifications (50)
 
 | Spec ID | File | Title | Status |
 | --- | --- | --- | --- |
@@ -79,6 +79,8 @@ The AI decides _what_ to build or change; the review routine decides _how_ and v
 | 170 | [170-player-state-hud.md](170-player-state-hud.md) | Spec 170 — The player-state HUD (UI.STATE.1) | P0 HUD slice 1 implemented on `codex/p0-hud-pause-map-20260925`; CI and deployed player-flow verification pending. Remaining map, journey, and multiplayer items stay open. |
 | 171 | [171-auto-load-showroom-and-kco-acquisition.md](171-auto-load-showroom-and-kco-acquisition.md) | Spec 171 — Auto-Load Showroom for New Players & Authoritative KCO Vehicle Acquisition (PLAYER.CAR.1.S5) | implementation under review; authoritative offer endpoint and deployed acceptance pending |
 | 172 | [172-owned-vehicle-driving.md](172-owned-vehicle-driving.md) | 172 — Owned vehicle arrival and world driving | implementation in progress, not deployed acceptance. |
+| 181 | [181-plot-ownership-and-land-purchase.md](181-plot-ownership-and-land-purchase.md) | Spec 181 — Plot ownership and land purchase | proposed |
+| 182 | [182-starter-economy.md](182-starter-economy.md) | Spec 182 — Starter economy | proposed |
 
 ---
 

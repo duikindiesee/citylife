@@ -135,6 +135,8 @@ integrating onto `devmain` and shipping to protected `main` via `devmain -> main
 ### 10. Specs Registry
 
 - **[specs/README.md](specs/README.md)** — Complete index of all 179 numbered specifications across `specs/*.md` (`100`) and `specs/built/*.md` (`79`), plus the [Visual Artifact Standard](specs/VISUAL-STANDARD.md).
+- **[specs/181-plot-ownership-and-land-purchase.md](specs/181-plot-ownership-and-land-purchase.md)** — Proposed server-authoritative plot ownership and land purchase: neighbourhood-scoped parcels, player-chosen plots, exclusive deeds, decided 22 Nov 2026 plot tiers and 0.27 KCO/m² full-parcel pricing, and for-sale boards.
+- **[specs/182-starter-economy.md](specs/182-starter-economy.md)** — Proposed starter-economy contract: raise the player grant to ≥ 1,300 KCO so a new player can afford the 350 KCO starter house and the 950 KCO gold Fiat X19; records grant touchpoints, wallet and house-price inconsistencies, and a deferred player earn loop.
 
 ---
 
