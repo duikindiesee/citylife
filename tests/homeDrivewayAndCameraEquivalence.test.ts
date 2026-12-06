@@ -1,7 +1,7 @@
 import React, { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { Vector3, Quaternion, Mesh, BufferGeometry, BufferAttribute, MeshStandardMaterial } from "three";
+import { Vector3, Quaternion, Mesh, BufferGeometry, BufferAttribute, MeshStandardMaterial, Group } from "three";
 import { ColonyRuntime } from "../src/colony/runtime";
 import {
   FirstPersonController,
@@ -107,6 +107,17 @@ function setupMountedDOM() {
         newChild.parentNode = baseNode;
         return newChild;
       },
+      // ZoneManager now mounts ForSaleBoard, which paints a canvas texture in useMemo.
+      getContext: () => ({
+        fillStyle: "",
+        strokeStyle: "",
+        lineWidth: 0,
+        font: "",
+        textAlign: "center",
+        fillRect: () => {},
+        strokeRect: () => {},
+        fillText: () => {},
+      }),
     };
     const proxyNode = new Proxy(baseNode, {
       get(target, prop, receiver) {
@@ -235,21 +246,10 @@ function createMockVehicleScene() {
   const bodyMesh = new Mesh(geom, mat);
   bodyMesh.name = "car_body";
 
-  const root = {
-    isObject3D: true,
-    children: [bodyMesh],
-    position: new Vector3(),
-    rotation: { set: vi.fn() },
-    scale: { setScalar: vi.fn() },
-    updateWorldMatrix: vi.fn(),
-    traverse(cb: (n: any) => void) {
-      cb(this);
-      cb(bodyMesh);
-    },
-    clone() {
-      return createMockVehicleScene();
-    },
-  };
+  // Real Object3D so ZoneManager can also mount parcel fences / boards (useGLTF is shared).
+  const root = new Group();
+  root.add(bodyMesh);
+  root.clone = () => createMockVehicleScene();
   return root;
 }
 
@@ -586,11 +586,13 @@ describe("PR#548/PR#547 Production Consumer Equivalence, Redraw & Controls", () 
 
     // 2b. Verify actual generated lot_1 and all neighborhood plots reach rendered road ribbon with zero parcel collision:
     const roadWays = rt.sim.state.roadWays;
-    expect(isPointOnRenderedRoadRibbon(235, 313, roadWays)).toBe(false);
-    expect(isPointOnRenderedRoadRibbon(235, 316, roadWays)).toBe(true);
+    // Spec 180 R11 — re-pinned to the real-measure layout (seed 4242 lot_1 gate
+    // is at grid (290, 328); the ribbon is reached at (290, 331)).
+    expect(isPointOnRenderedRoadRibbon(290, 329, roadWays)).toBe(false);
+    expect(isPointOnRenderedRoadRibbon(290, 331, roadWays)).toBe(true);
     const renderedPos = meshProps?.geometry?.getAttribute("position");
-    // 8 driveway cells + 3 apron cells = 11 cells * 4 vertices = 44 vertices
-    expect(renderedPos?.count).toBe(44);
+    // 5 driveway cells + 1 apron cell = 6 cells * 4 vertices = 24 vertices
+    expect(renderedPos?.count).toBe(24);
 
     // Verify all neighborhood lots reach rendered road ribbon and never encroach on any parcel footprint
     const allLots = (rt as any).neighborhood.lots as any[];
@@ -1078,7 +1080,11 @@ describe("PR#548/PR#547 Production Consumer Equivalence, Redraw & Controls", () 
     expect(preApronResult.evaluatedTriangleCount).toBeGreaterThan(0);
     expect(preApronResult.minDistXZ).not.toBeNull();
     expect(Number.isFinite(preApronResult.minDistXZ!)).toBe(true);
-    expect(preApronResult.minDistXZ!).toBeGreaterThan(5.5);
+    // Spec 180 R11 — real-measure plots put the fence and gate on the true street
+    // boundary, so the pre-apron tip sits ~4.29 m from the asphalt (was > 5.5 m on
+    // the old oversized lots). Still a clear negative: these vertices must not
+    // reach the road without the apron extension.
+    expect(preApronResult.minDistXZ!).toBeGreaterThan(4.0);
     expect(preApronResult.contacted).toBe(false);
 
     // 6. Far-separated negative control at remote point (-424, 3.0, -96) and off-map (-600, 3.0, -600)
@@ -1088,7 +1094,9 @@ describe("PR#548/PR#547 Production Consumer Equivalence, Redraw & Controls", () 
     expect(farResult.evaluatedTriangleCount).toBeGreaterThan(0);
     expect(farResult.minDist3D).not.toBeNull();
     expect(Number.isFinite(farResult.minDist3D!)).toBe(true);
-    expect(farResult.minDist3D!).toBeGreaterThan(30);
+    // Spec 180 R11 — a real-measure hamlet/road now sits closer to this world
+    // point (~27.4 m, was > 30 m). It must still be a clear non-contact negative.
+    expect(farResult.minDist3D!).toBeGreaterThan(25);
     expect(farResult.contacted).toBe(false);
 
     const veryFarResult = evaluateSuppliedGeometryContact([{ x: -1000, y: 3.0, z: -1000 }], asphaltMeshes, {
