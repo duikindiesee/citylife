@@ -1,10 +1,10 @@
 # Spec 110 — Corner garage: two-street L-lot, glass showroom + drive-in bays + corner island pylon
 
-Status: DESIGN · Date: 2026-06-26 · Owner: lead (design) · Source: Irwin brief + NFS corner-garage reference
+Status: DESIGN · Date: 2026-06-26 · Owner: lead (design) · Source: the operator brief + NFS corner-garage reference
 
 ## Why
 
-The current garage (#180 + the spec-110 visual upgrade) is a single rectangular pad scored to sit NEAR the intersection but with street cells EXCLUDED (`findGarageSite`, district.ts:290-370, `garagePadFits` rejects street/cross cells). Result: an awkward square shoved _beside_ the junction — Irwin: "you tried to bastardise the square to be shifted so it is in between two streets." A real auto landmark on a crossroads is a **corner LOT**: an L-shaped building that wraps the intersection with a frontage on EACH street, a glass showroom gallery on the primary street, drive-in workshop bays on the secondary, and a landscaped **corner island with a sky-high pylon** right at the junction.
+The current garage (#180 + the spec-110 visual upgrade) is a single rectangular pad scored to sit NEAR the intersection but with street cells EXCLUDED (`findGarageSite`, district.ts:290-370, `garagePadFits` rejects street/cross cells). Result: an awkward square shoved _beside_ the junction — the operator: "you tried to bastardise the square to be shifted so it is in between two streets." A real auto landmark on a crossroads is a **corner LOT**: an L-shaped building that wraps the intersection with a frontage on EACH street, a glass showroom gallery on the primary street, drive-in workshop bays on the secondary, and a landscaped **corner island with a sky-high pylon** right at the junction.
 
 ## The corner-lot model (target)
 
@@ -58,6 +58,6 @@ The open bay faces the CROSS street (the secondary intake), apron + guide chevro
 
 All pure over (terrain, reserve, street, crossStreet) — no Math.random/Date.now. Render-only massing. The placement change touches `findGarageSite`/`GaragePad`/`garagePadFits` (sim-deterministic) + config sizes; massing touches `garageAnchorShell.ts` + the PlanetRenderer garage build. Extend `garageLandmark.test.ts`: two frontages adjoin their roads, island cell at the junction, open bay on the cross face, deterministic quadrant pick. Verify day+night, both street views.
 
-## Open question for Irwin
+## Open question for the operator
 
 Footprint scale: a compact L (~14x10) that tucks into one quadrant, or a bigger statement lot (~18x14) that dominates the corner like an NFS dealership? (I'll default to the bigger statement lot unless you say compact.)

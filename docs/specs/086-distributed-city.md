@@ -1,7 +1,7 @@
 # Spec 086 — The distributed city
 
 - status: building (P0 done 2026-06-13)
-- proposed-by: irwin (operator directive 2026-06-13: stop cramming plots on one avenue — scatter
+- proposed-by: operator (operator directive 2026-06-13: stop cramming plots on one avenue — scatter
   neighbourhoods across the map, coast/hills/woods, with a road network between them; commercial
   apart, out by the lighthouse) + claude
 - depends-on: 084 (World v2 + the neighbourhood generator), 079/085 (commerce + the land economy),

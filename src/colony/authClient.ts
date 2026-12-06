@@ -1,3 +1,4 @@
+import { setBugValidatorAuthority } from "./bug/bugBounty";
 // CityLife operator auth — real kooker account login.
 // POSTs Basic Auth credentials to the kooker auth service via the nginx proxy,
 // receives a signed JWT, stores it for the session. Never logs or persists raw credentials.
@@ -12,6 +13,7 @@
 export interface OperatorSession {
   token: string;
   refreshToken?: string; // kooker refresh token — used to mint a new access token before expiry
+  deviceId?: string; // stable browser device binding persisted across reload/refresh
   expiresAt: number; // epoch ms
   // `id` is the display name (for the HUD); `userId` is the authenticated kooker user id decoded from
   // the JWT — the stable identity the player view keys off, so own-data / step-into can never be
@@ -46,6 +48,7 @@ export type LoginFailure = {
   accountState?: LoginAccountState;
 };
 export type LoginResult = { ok: true } | LoginFailure;
+export type AuthStateListener = (authenticated: boolean) => void;
 
 /**
  * Map a non-OK auth response (HTTP status + parsed JSON body) to a {@link LoginResult}. Pure and
@@ -118,6 +121,7 @@ export function classifyLoginFailure(
 // Bumping the version means a stale v4 session is ignored on restore and the userId is re-derived on
 // the next login (the JWT carries it), rather than silently leaving an operator with userId=null.
 const STORAGE_KEY = "citylife.session.v5";
+export const DEVICE_ID_STORAGE_KEY = "citylife.deviceId";
 const SESSION_MS = 1000 * 60 * 60 * 8; // 8 h fallback if JWT has no exp
 const KOOKER_AUTH_PATH = "/kooker/api/auth/basic";
 export const KOOKER_REFRESH_PATH = "/kooker/api/auth/refresh";
@@ -192,6 +196,72 @@ function jwtUserId(token: string): string | null {
   }
 }
 
+/** Decode the non-blank deviceId claim from a JWT without verifying the signature. */
+function jwtDeviceId(token: string): string | null {
+  try {
+    const b64 = token.split(".")[1]?.replace(/-/g, "+").replace(/_/g, "/");
+    if (!b64) return null;
+    const padded = b64 + "=".repeat((4 - (b64.length % 4)) % 4);
+    const payload = JSON.parse(atob(padded)) as Record<string, unknown>;
+    const raw = payload["deviceId"];
+    if (typeof raw !== "string") return null;
+    const trimmed = raw.trim();
+    return trimmed.length > 0 ? trimmed : null;
+  } catch {
+    return null;
+  }
+}
+
+let inMemoryFallbackDeviceId: string | null = null;
+
+function generateDeviceId(): string {
+  try {
+    if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+      return crypto.randomUUID();
+    }
+    if (typeof crypto !== "undefined" && typeof crypto.getRandomValues === "function") {
+      const bytes = new Uint8Array(16);
+      crypto.getRandomValues(bytes);
+      bytes[6] = (bytes[6] & 0x0f) | 0x40;
+      bytes[8] = (bytes[8] & 0x3f) | 0x80;
+      const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+      return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+    }
+  } catch {
+    /* fallback below */
+  }
+  return `citylife-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
+}
+
+/**
+ * Resolve or create a stable browser device ID backed by localStorage["citylife.deviceId"],
+ * falling back safely to an in-memory ID when localStorage is unavailable (e.g., Node tests).
+ */
+export function getOrCreateDeviceId(): string {
+  try {
+    const existing = localStorage.getItem(DEVICE_ID_STORAGE_KEY)?.trim();
+    if (existing) {
+      return existing;
+    }
+  } catch {
+    if (!inMemoryFallbackDeviceId) {
+      inMemoryFallbackDeviceId = generateDeviceId();
+    }
+    return inMemoryFallbackDeviceId;
+  }
+
+  const created = generateDeviceId();
+  try {
+    localStorage.setItem(DEVICE_ID_STORAGE_KEY, created);
+  } catch {
+    if (!inMemoryFallbackDeviceId) {
+      inMemoryFallbackDeviceId = created;
+    }
+    return inMemoryFallbackDeviceId;
+  }
+  return created;
+}
+
 function envVar(name: string): string | undefined {
   try {
     return (
@@ -232,6 +302,14 @@ export function resetSharedAuthClient(): void {
   }
 }
 
+function bugValidatorPrincipalFor(
+  operator: OperatorSession["operator"] | null,
+): string | null {
+  const id = operator?.userId?.trim();
+  if (!id) return null;
+  return id.startsWith("operator:") ? id : `operator:${id}`;
+}
+
 export class AuthClient {
   private session: OperatorSession | null = null;
   private readonly now: () => number;
@@ -240,11 +318,31 @@ export class AuthClient {
   private activeIssueController: AbortController | null = null;
   private activeClearController: AbortController | null = null;
   private cookieOpChain: Promise<any> = Promise.resolve();
+  private listeners = new Set<AuthStateListener>();
 
   constructor(opts?: { now?: () => number }) {
     this.now = opts?.now ?? (() => Date.now());
     activeAuthClients.add(this);
     this.restore();
+    this.installBugValidatorAuthority();
+  }
+
+  subscribe(listener: AuthStateListener): () => void {
+    this.listeners.add(listener);
+    return () => {
+      this.listeners.delete(listener);
+    };
+  }
+
+  private notifyListeners(): void {
+    const authed = this.isAuthenticated;
+    for (const listener of Array.from(this.listeners)) {
+      try {
+        listener(authed);
+      } catch {
+        /* isolate listener failures */
+      }
+    }
   }
 
   dispose(): void {
@@ -253,7 +351,9 @@ export class AuthClient {
 
   /** Synchronously clear this instance's session, increment generation, abort active issue, and cancel in-flight refresh. */
   invalidateInstance(): void {
+    const hadSession = this.session !== null;
     this.session = null;
+    this.installBugValidatorAuthority();
     this.sessionGeneration++;
     this.refreshInFlight = null;
     if (this.activeIssueController) {
@@ -264,6 +364,9 @@ export class AuthClient {
       sessionStorage.removeItem(STORAGE_KEY);
     } catch {
       /* no storage */
+    }
+    if (hadSession) {
+      this.notifyListeners();
     }
   }
 
@@ -306,6 +409,7 @@ export class AuthClient {
     const id = email.trim().toLowerCase();
     if (!id) return { ok: false, error: "Enter your kooker email." };
     if (!password) return { ok: false, error: "Enter your password." };
+    const deviceId = getOrCreateDeviceId();
     try {
       const resp = await fetch(KOOKER_AUTH_PATH, {
         method: "POST",
@@ -313,7 +417,7 @@ export class AuthClient {
           Authorization: basicAuth(id, password),
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ appName: APP_NAME }),
+        body: JSON.stringify({ appName: APP_NAME, deviceId }),
       });
       if (!resp.ok) {
         // The password was accepted (verifyPin runs before these gates) when we reach a 403; the body
@@ -354,6 +458,7 @@ export class AuthClient {
       this.session = {
         token,
         refreshToken: data.refreshToken,
+        deviceId,
         expiresAt,
         operator: {
           id: displayName,
@@ -363,6 +468,8 @@ export class AuthClient {
         },
       };
       this.persist();
+      this.installBugValidatorAuthority();
+      this.notifyListeners();
 
       // Synchronize/invalidate other active instances so they reflect the new session and abort stale refreshes
       for (const client of activeAuthClients) {
@@ -374,6 +481,7 @@ export class AuthClient {
             client.activeIssueController = null;
           }
           client.session = this.session;
+          client.notifyListeners();
         }
       }
 
@@ -622,6 +730,12 @@ export class AuthClient {
     const initiatingToken = initiatingSession.token;
     const initiatingUserId = initiatingSession.operator.userId;
     const initiatingOperatorId = initiatingSession.operator.id;
+    const tokenDeviceId = jwtDeviceId(initiatingRefreshToken);
+    const sessionDeviceId = initiatingSession.deviceId?.trim() || undefined;
+    const deviceId =
+      tokenDeviceId === "unknown" || (!sessionDeviceId && tokenDeviceId)
+        ? tokenDeviceId
+        : sessionDeviceId || getOrCreateDeviceId();
 
     const isInitiatingCurrent = (): boolean => {
       if (this.sessionGeneration !== initiatingGen) return false;
@@ -638,7 +752,7 @@ export class AuthClient {
         const resp = await fetch(KOOKER_REFRESH_PATH, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ refreshToken: initiatingRefreshToken }),
+          body: JSON.stringify({ refreshToken: initiatingRefreshToken, deviceId }),
         });
 
         // Fence 1: Post-fetch await
@@ -674,9 +788,11 @@ export class AuthClient {
           ...this.session!,
           token: data.accessToken,
           refreshToken: data.refreshToken ?? this.session!.refreshToken,
+          deviceId,
           expiresAt: expFromJwt > 0 ? expFromJwt : this.now() + SESSION_MS,
         };
         this.persist();
+        this.installBugValidatorAuthority();
 
         // Synchronize refreshed session across active instances so they stay consistent
         for (const client of activeAuthClients) {
@@ -688,6 +804,7 @@ export class AuthClient {
               client.activeIssueController = null;
             }
             client.session = this.session;
+            client.notifyListeners();
           }
         }
 
@@ -727,6 +844,12 @@ export class AuthClient {
     } catch {
       /* no storage */
     }
+  }
+  private installBugValidatorAuthority(): void {
+    setBugValidatorAuthority((principalId) => {
+      if (!this.isCityLifeAdmin) return false;
+      return principalId === bugValidatorPrincipalFor(this.operator);
+    });
   }
   private restore(): void {
     try {

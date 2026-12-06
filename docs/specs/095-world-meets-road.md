@@ -1,7 +1,7 @@
 # Spec 095 — World Meets Road (terrain grades up to the road ribbon)
 
 **Status:** built (render-only fix)
-**Lane:** claude2 / car-and-garage foundation
+**Lane:** car-lane / car-and-garage foundation
 **Touches:** `src/colony/render/PlanetRenderer.ts` only. Sim, water and pathfinding untouched.
 
 ## Problem

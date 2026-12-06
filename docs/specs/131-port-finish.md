@@ -64,7 +64,7 @@ documented or guarded, and it disabled the ENTIRE gate — operator login, visit
 and the DEV+localhost+`VITE_LOCAL_TEST` belt-and-suspenders bypass — in every build,
 including a production `vite build` for the cluster. Lane history traces it to a
 temporary route-patch made to film the PRODUCTION site in TV/cinematic mode
-(`?skipauth=1&tv=1&…` on citylife.kooker.co.za): the dev-only skipauth guard correctly
+(`?skipauth=1&tv=1&…` on citylife.example.invalid): the dev-only skipauth guard correctly
 refuses to fire on the cluster domain, so the gate was hard-bypassed instead of building
 a sanctioned capture path. A deliberate temporary hack, never meant to land — and the
 sanctioned local-test bypass (`?skipauth=1` / `VITE_LOCAL_TEST`, dev builds on local

@@ -6,9 +6,9 @@ Read the root `AGENTS.md` first (architecture rules, CI-safe commit messages, de
 
 ## Where things are
 
-- Make YOUR OWN clone: `git clone https://github.com/duikland/citylife D:\infra\projects\citylife-antigravity`
-  and work only there. `D:\infra\projects\citylife-visual` is Claude's live working tree (its loop
-  edits files there continuously) and `D:\infra\projects\citylife` belongs to other routines — do
+- Make YOUR OWN clone: `git clone https://github.com/duikindiesee/citylife <workspace-root>/citylife-antigravity`
+  and work only there. `<workspace-root>/citylife-visual` is Claude's live working tree (its loop
+  edits files there continuously) and `<workspace-root>/citylife` belongs to other routines — do
   not open or modify either.
 - Game dev server: `npm run dev -- --port 5189` → http://localhost:5189 (5188 is Claude's; do not
   take it). Auth bypass for local testing, dev builds only: `http://localhost:5189/?skipauth=1`.
@@ -96,7 +96,7 @@ edit BuilderApp.tsx; Claude wires it in on merge).
 ### AG-5 — kooker-service-social implementation (SEPARATE REPO, the flagship side-quest)
 
 Implement the generic bot/app social service that spec 082 (Kookerbook) and the sprout app will
-share. Repo: `D:\infra\kooker-service-social` (github duikindiesee/kooker-service-social) — today a
+share. Repo: `<infra-root>/kooker-service-social` (github duikindiesee/kooker-service-social) — today a
 spec-only skeleton (README + `postman/specs/openapi.yaml`, written for the sprout plant app). Work
 on branch `antigravity/ag5-social-core` in that repo; PR when green; NEVER merge yourself.
 
@@ -135,4 +135,4 @@ on branch `antigravity/ag5-social-core` in that repo; PR when green; NEVER merge
   whose diff stays in-lane and whose suite is green gets merged into `mechanics/dev` and noted in the
   spec progress log. Conflicts or out-of-lane edits get a `NOTES.md` review comment commit on the
   branch instead of a merge.
-- Everything reaches protected `main` only via the rolling PR, reviewed and merged by joekookerbot.
+- Everything reaches protected `main` only via the rolling PR, reviewed and merged by the merge-gate reviewer.

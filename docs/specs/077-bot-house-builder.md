@@ -1,7 +1,7 @@
 # Spec 077 — The Bot House Builder
 
 - status: proposed
-- proposed-by: irwin (operator directive) + claude (architect, from the spec-077 design workflow)
+- proposed-by: operator (operator directive) + claude (architect, from the spec-077 design workflow)
 - date: 2026-06-09
 - depends-on: 074 (citizen avatars), 075 (voxel homes), 076 (homesteads)
 - research: `docs/research/2026-06-09-bot-house-builder.md`

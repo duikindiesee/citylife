@@ -1,7 +1,7 @@
 # hq-reception-pack.glb — provenance and license
 
 - **Asset:** `public/assets/citylife/props/hq-reception-pack.glb`
-- **Authored by:** Fable (visible Claude Code session `claude-fable-review-kooker1`),
+- **Authored by:** Fable (visible Claude Code session `<local-authoring-session>`),
   2026-07-19, for the spec-152 Kooker HQ reception room.
 - **Generator (single source of truth):** `scripts/generate_hq_reception_pack.mjs` —
   a deterministic Node script using the in-repo `three` + `GLTFExporter`

@@ -1,6 +1,6 @@
 # PERF.FP.JITTER.1 — raw probe output
 
-Machine kooker1, AMD Radeon iGPU via ANGLE/D3D11, headless Chromium with
+Machine <self-hosted-gpu-host>, AMD Radeon iGPU via ANGLE/D3D11, headless Chromium with
 `--enable-gpu --use-angle=d3d11 --ignore-gpu-blocklist`, viewport 1600x900, seed 4242.
 Every run verified the renderer string as hardware; the harness refuses a SwiftShader number.
 Produced by `scripts/perf-trace-probe.mjs` (spec 158). JSON alongside each section.

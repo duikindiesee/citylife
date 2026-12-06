@@ -11,13 +11,13 @@
 
 ### A. Bus Route Alignment & Corner-Cutting ("BUS SIZZAG")
 
-1. **Grid BFS vs. 3D Ribbon Splines:** The bus route is currently computed in [`src/colony/transit/busRoute.ts`](file:///c:/workstreams/citylife-road-racing/src/colony/transit/busRoute.ts) using 4-connected Breadth-First Search (BFS) over 2D grid cells (`state.roadKind`).
-2. **Chaikin Smoothing Divergence:** The raw grid route is smoothed with Douglas-Peucker simplification and Chaikin subdivision ([`src/colony/transit/path.ts`](file:///c:/workstreams/citylife-road-racing/src/colony/transit/path.ts)). On corners and forks, this smoothing cuts the corner across raw terrain, diverging from the rendered 3D ribbon road geometry by up to 4–12 metres.
-3. **Lane Offset Exaggeration:** [`src/colony/config.ts`](file:///c:/workstreams/citylife-road-racing/src/colony/config.ts) sets `busLaneOffsetCells = 1` (4 metres to the left of the centerline). When the bus negotiates a curved ribbon, this constant lateral offset pushes the 12-metre coach chassis completely outside the asphalt road verge onto the brown dirt terrain.
+1. **Grid BFS vs. 3D Ribbon Splines:** The bus route is currently computed in [`src/colony/transit/busRoute.ts`](../../src/colony/transit/busRoute.ts) using 4-connected Breadth-First Search (BFS) over 2D grid cells (`state.roadKind`).
+2. **Chaikin Smoothing Divergence:** The raw grid route is smoothed with Douglas-Peucker simplification and Chaikin subdivision ([`src/colony/transit/path.ts`](../../src/colony/transit/path.ts)). On corners and forks, this smoothing cuts the corner across raw terrain, diverging from the rendered 3D ribbon road geometry by up to 4–12 metres.
+3. **Lane Offset Exaggeration:** [`src/colony/config.ts`](../../src/colony/config.ts) sets `busLaneOffsetCells = 1` (4 metres to the left of the centerline). When the bus negotiates a curved ribbon, this constant lateral offset pushes the 12-metre coach chassis completely outside the asphalt road verge onto the brown dirt terrain.
 
 ### B. Bus Stop Furniture Distance
 
-- [`src/colony/transit/busStopAnchor.ts`](file:///c:/workstreams/citylife-road-racing/src/colony/transit/busStopAnchor.ts) specifies `STOP_VERGE_OFFSET_CELLS = 2.25` (9.0 metres back from the driven lane centerline).
+- [`src/colony/transit/busStopAnchor.ts`](../../src/colony/transit/busStopAnchor.ts) specifies `STOP_VERGE_OFFSET_CELLS = 2.25` (9.0 metres back from the driven lane centerline).
 - On narrower road sections or where the driven path cuts into the dirt, this offset pushes the yellow bus stop sign far out into the unpaved landscape, distant from both the road edge and the bus coach doors.
 
 ### C. Passenger Transit Experience & Rider Flow
@@ -31,7 +31,7 @@
 
 ### Task TRANSIT-ALIGN-01: Ribbon Road Centerline Snapping & Corner Retention
 
-- **Scope:** Bind bus waypoint generation directly to the continuous 3D ribbon road splines ([`src/colony/render/R3FRoadRibbons.tsx`](file:///c:/workstreams/citylife-road-racing/src/colony/render/R3FRoadRibbons.tsx)) rather than coarse 2D grid cell BFS.
+- **Scope:** Bind bus waypoint generation directly to the continuous 3D ribbon road splines ([`src/colony/render/R3FRoadRibbons.tsx`](../../src/colony/render/R3FRoadRibbons.tsx)) rather than coarse 2D grid cell BFS.
 - **Acceptance Criteria:**
   - The bus chassis and wheels stay 100% on paved road asphalt throughout all straightaways, curves, and intersections.
   - Eliminate off-road shortcutting and zigzagging across bends.

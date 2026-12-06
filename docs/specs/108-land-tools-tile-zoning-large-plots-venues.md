@@ -4,11 +4,11 @@
 
 Status: DESIGN — direction decisions LOCKED (see Decisions) · Owner: lead (design) + Jack/World & Joe/UI (slices) · Date: 2026-06-26
 
-## Why — the operator's steer (Irwin, 2026-06-26)
+## Why — the operator's steer (the operator, 2026-06-26)
 
 The commercial plots are too small. You cannot build a radar **walk-in bar** (The Nearest) or a **sports club with a sports field** (Sportifine) on a 6x5 shop pad. These are real buildings we should still build. So rather than cram tiny shops, **lay out commercial roads and LARGE plots for commercial zones**. The whole map should work like **RollerCoaster Tycoon landscaping tools** — a grid of squares you can mark for commercial / road / residential and so on — **so we build our land easily**.
 
-This also fixes the duplication Irwin flagged: the marquee apps render as identical small recoloured boxes because there is no room (or framework) for them to be distinct venues.
+This also fixes the duplication the operator flagged: the marquee apps render as identical small recoloured boxes because there is no room (or framework) for them to be distinct venues.
 
 ## What exists today (research, file-precise)
 
@@ -67,7 +67,7 @@ This is a **foundational "Land Tools" track (call it Phase 2.5)** that makes the
 
 A painted grid is deterministic data; no Math.random/Date.now anywhere in the logic. The `zoneGrid` (and any authored road cells) persist with the save so a world replays identically.
 
-## Decisions (locked by Irwin, 2026-06-26)
+## Decisions (locked by the operator, 2026-06-26)
 
 1. **Designer/team build tool.** The paint UI is a build-time/admin world-layout tool ("so WE build our land easily") behind a builder/admin gate (alongside the existing `/builder.html` house editor), NOT in the player flow. No player-economy or permission work needed for the tools themselves. Players still experience the RESULT (the laid-out world); they just do not paint it.
 2. **Whole map at once.** The painted `zoneGrid` becomes the single source of the world layout for the entire 608^2 map, REPLACING the `cellZone()` formula and the procedural block-frame road derivation. We seed `zoneGrid` (and an authored road set) once from the current formula/derivation so nothing regresses, then the team re-paints from there. This makes the world AUTHORED, not derived.

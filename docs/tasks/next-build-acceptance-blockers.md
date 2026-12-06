@@ -12,7 +12,7 @@
 
 ## 1. Executive Summary & Problem Inventory
 
-This task record documents the investigation, root causes, implementation fixes, and test verifications for the five acceptance blockers reported by Irwin following the merge of PR #549:
+This task record documents the investigation, root causes, implementation fixes, and test verifications for the five acceptance blockers reported by the operator following the merge of PR #549:
 
 1. **Showroom Geometry & Placement Acceptance Blocker:**
    - _Observation:_ Overlapping cars near the rotating turntable display; yellow Karoo X19 protruding through the showroom exterior wall and intersecting the red Karoo Kaap GT-V8's bumper/boot area.
@@ -167,7 +167,7 @@ This task record documents the investigation, root causes, implementation fixes,
 
 ---
 
-### Blocker 8: Exact-Head Review Hardening & Regression Resolution (Joekookerbot Review #551)
+### Blocker 8: Exact-Head Review Hardening & Regression Resolution (Merge-Gate Review #551)
 
 - **Root Causes & Findings:**
   1. _Occupied Parcel Off-Road Drivability:_ In `runtime.ts` `tickOwnedDrive`, accepting `"parcel"` allowed vehicles to drive through occupied/reserved plots off-road.
@@ -192,7 +192,7 @@ This task record documents the investigation, root causes, implementation fixes,
 
 ---
 
-### Blocker 9: SAT Hard Gate for Clear-to-Overlap Transitions & Directional Unsticking (Joekookerbot Review #553)
+### Blocker 9: SAT Hard Gate for Clear-to-Overlap Transitions & Directional Unsticking (Merge-Gate Review #553)
 
 - **Root Causes & Findings:**
   1. _SAT Soft Collision Gate:_ In `src/colony/car/ownedDriving.ts`, SAT overlap was added only to `center`. `isStepAllowed` permitted forward motion when `target.front === 0`, or reverse motion when `target.rear === 0`. Narrow obstacles (such as poles) passing between the 19 perimeter sample points did not trigger `target.front`, allowing the car to penetrate into SAT-detected obstacles from clear space.
@@ -206,7 +206,7 @@ This task record documents the investigation, root causes, implementation fixes,
   - `tests/garageRebuildAndCollision.test.ts` (12/12 PASS, including SAT hard gate and reverse escape).
   - `tests/citylifeQaExpandedFindings.test.ts` (4/4 PASS).
 
-### Blocker 10: Service Bay Interior Partition and Structural Pier Colliders (Joekookerbot Review #553 / 5392115777)
+### Blocker 10: Service Bay Interior Partition and Structural Pier Colliders (Merge-Gate Review #553 / 5392115777)
 
 - **Root Causes & Findings:**
   1. _Mesh / Collider Disconnect:_ In `commercialDistrictLayer.ts`, the solid workshop block was partitioned into discrete walls, including full-depth solid interior partition walls (`garageAnchorWorkshopPartition.1_2` / `2_3`) and front facade piers. However, `garageAnchorShell.ts` `obstacles` did not contain matching obstacle colliders for the partitions or piers.
@@ -227,7 +227,7 @@ This task record documents the investigation, root causes, implementation fixes,
 - `npm test`: **278 test files passed, 2427 tests passed**.
 - `npm run typecheck`: **0 errors**.
 - `npm run build`: **Built successfully**.
-- `c:\kooker`: `npm test`, `npm run validate`, `npm run public-safety` **all PASS**.
+- `kooker-bot-factory`: `npm test`, `npm run validate`, `npm run public-safety` **all PASS**.
 
 ---
 
@@ -237,4 +237,4 @@ This task record documents the investigation, root causes, implementation fixes,
   - `POST /api/swarm/workstreams/tasks` returns `HTTP 403 Forbidden` for automated bot actors due to lack of `FLEET_ADMIN` role.
 - **Supported Operator Write Path:**
   - Authoritative Task API records must be updated via user JWT authenticated with `FLEET_ADMIN` role through `kooker-web` (`/workstreams`) or operator CLI.
-  - Local repository records in `docs/tasks/` remain the durable source of truth until synchronized by operator Irwin.
+  - Local repository records in `docs/tasks/` remain the durable source of truth until synchronized by the operator.

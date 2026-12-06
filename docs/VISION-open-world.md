@@ -9,7 +9,7 @@
 - Asset pipeline: [specs/100-blender-asset-pipeline.md](specs/100-blender-asset-pipeline.md) (Blender -> glTF authored shells; geometry in Blender, placement in code)
 - Garage hero shell: [specs/102-commercial-garage-hero-glb.md](specs/102-commercial-garage-hero-glb.md) (parallel-safe Blender GLB asset only; no world placement until the Phase-1/S2 gate)
 
-## Direction locked (2026-06-25, Irwin)
+## Direction locked (2026-06-25, the operator)
 
 Three steers now fixed:
 
@@ -58,7 +58,7 @@ Gate per district slice: does this ladder toward the night meetup and the race? 
 5. PHASE 2D — AUTHORED GLB SHELLS (Jack, optional uplift) — replace code-massed boxes with Blender-authored shells per spec 100.
 6. PHASE-2 RACE (car lane, blocked) — own-car rally race on the Codex carSpec hook; the new intersection is its start/checkpoint.
 
-Beyond the spine + the commercial district lies the FULL open-world arc (Irwin: as far as we can). These are the PARTS this document grows into; each is scoped into its own slices + spec when it starts, and the phase-1-first gate + determinism + lanes hold throughout:
+Beyond the spine + the commercial district lies the FULL open-world arc (the operator: as far as we can). These are the PARTS this document grows into; each is scoped into its own slices + spec when it starts, and the phase-1-first gate + determinism + lanes hold throughout:
 
 7. PHASE 3 — FREE-ROAM DRIVING (car lane) — drive your tuned car anywhere on the road network, not only guided walks or the race track; the car becomes the primary way you move through the world.
 8. PHASE 4 — A REAL ROAD NETWORK YOU CRUISE (Jack + car lane) — multiple intersections, loops and shortcuts (not one hero crossing), so the map reads as a legible open-world you navigate by landmark.
@@ -81,14 +81,14 @@ Beyond the spine + the commercial district lies the FULL open-world arc (Irwin: 
 
 ## Decisions + open questions
 
-RESOLVED (Irwin, 2026-06-25):
+RESOLVED (the operator, 2026-06-25):
 
 - HOW FAR TOWARD NFS -> as far as we can: the FULL open-world car game endgame, reached in staged parts (see Direction locked + the roadmap).
 - REPLACE vs AUGMENT -> REPLACE the current high street with the larger district.
 - GARAGE MODEL -> a first-class LANDMARK STRUCTURE (a SeedStructure placed by findGarageSite, like the rally), not a corner shop-parcel.
 - INTERSECTION AMBITION -> one hero intersection for the commercial district NOW; a real road mesh with loops/shortcuts arrives in the full-open-world arc (phase 4).
 
-STILL OPEN (Irwin to steer):
+STILL OPEN (the operator to steer):
 
 - MALL SCOPE — one always-present civic anchor, or a fully buildable mega-anchor bots raise over time? (Plan: the former.)
 - REAL-KOOKER-APP FRONTS — should the mall front a real kooker hub app; should the garage front an app or stay a pure landmark? (Undecided.)

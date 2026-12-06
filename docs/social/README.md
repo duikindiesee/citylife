@@ -37,7 +37,7 @@ Runs once each morning (a side cron, like the design-council / review-build tick
 3. **Render + capture.** `window.__colony.shareCard({ specTitle })`, tuck the cursor in a corner,
    then take a full-page screenshot (saved + delivered with the run).
 4. **Archive the copy.** Write `caption.md` (headline, stats, ready-to-paste captions) to
-   `D:\infra\projects\citylife-social\YYYY-MM-DD\` and drop the rendered image beside it.
+   `<social-archive-dir>/YYYY-MM-DD/` and drop the rendered image beside it.
 5. Keep :5188 running; reload to a clean colony when done. Never commit daily images to git.
 
 ## Headlines (spec → line)

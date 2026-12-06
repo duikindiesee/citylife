@@ -5,7 +5,7 @@ but it fabricates the session and stubs the entitlement endpoint, so it is **not
 runbook produces the **real** proof: a REAL, backend-issued disposable-player JWT and a REAL server
 entitlement decision. It is operator-gated because it needs an ephemeral non-production kooker backend and
 a disposable account — neither of which an autonomous worker may stand up on the shared cluster or against
-production (`api.kooker.co.za`).
+production (`gateway.example.invalid`).
 
 ## Why this is not run automatically here
 
@@ -30,8 +30,8 @@ So the harness is delivered ready-to-run and the capture is left as the pending 
 
 1. **Stand up the ephemeral, non-production backend** (never production):
 
-   - `D:\infra\kooker-infra\up.ps1` (Kind cluster + APISIX + auth/user services + MySQL).
-   - Note its non-prod gateway URL (e.g. `http://192.168.0.4:9005`). This is `KOOKER_GATEWAY`.
+   - `<infra-root>/kooker-infra/up.ps1` (Kind cluster + APISIX + auth/user services + MySQL).
+   - Note its non-prod gateway URL (e.g. `http://gateway.example:9005`). This is `KOOKER_GATEWAY`.
 
 2. **Create a disposable CityLife player** and capture its `userId`:
 

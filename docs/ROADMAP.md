@@ -2,7 +2,7 @@
 
 > The single source of truth for **what we're building and where it sits**. Epics are lanes; each lane drills to its tasks. Product leads; the substrate is _one lane_, not the whole board; the fleet that builds it gets its own track.
 >
-> **Interactive view:** https://claude.ai/code/artifact/c80b121b-c57a-475a-ae6d-446e5a6477ac > **Last updated:** 2026-07-11 · **Owner:** Irwin (operator) · **Maintained by:** Claude (fleet lead)
+> **Interactive view:** `<interactive-roadmap-artifact>` · **Last updated:** 2026-07-11 · **Owner:** operator · **Maintained by:** Claude (fleet lead)
 
 ## How to read this
 
@@ -11,7 +11,7 @@
 - **Epics → tasks.** Each epic below lists its tasks under the phase they sit in, with the PR / spec reference.
 - **Status marks:** ✅ shipped · 🔨 in flight · ○ planned.
 
-**The decluttering principle (why this doc exists):** the live workstream had drifted to hold _the plan itself_ (9 "Agree the solution: S5/G1/G2…" tasks) instead of the work. Here the substrate's S/G/E/W phases live in **one track**; the product epics own the rest; the plan-of-record ([`kooker-living-world-substrate-plan.md`](kooker-living-world-substrate-plan.md)) stays the deep design doc, and _this_ is the flight-board on top of it.
+**The decluttering principle (why this doc exists):** the live workstream had drifted to hold _the plan itself_ (9 "Agree the solution: S5/G1/G2…" tasks) instead of the work. Here the substrate's S/G/E/W phases live in **one track**; the product epics own the rest; the external plan-of-record (`kooker-living-world-substrate-plan.md`) stays the deep design doc, and _this_ is the flight-board on top of it.
 
 ---
 
@@ -76,7 +76,7 @@
 ### Landmarks & Civic Art
 
 - **Shipped** ✅ benches, lamps, fountains render in v3 `#251` · Horizon Spire monument `spec033` · Ironwork Pillar "The Escapement" spec `#258 · spec116`
-- **Next** ○ pillar render slice `ironworkPillarProps` (gated on Irwin's visual sign-off)
+- **Next** ○ pillar render slice `ironworkPillarProps` (gated on operator visual sign-off)
 
 ---
 
@@ -90,7 +90,7 @@
 
 ### Role-gated task/epic creation (S3.5)
 
-- **Next** ○ `TaskCreatePolicy` + per-role capability table · Riaan files work via role, not GitHub write (see plan Part 10)
+- **Next** ○ `TaskCreatePolicy` + per-role capability table · external collaborators file work via role, not GitHub write (see plan Part 10)
 
 ### Living World (G1–G3)
 
@@ -98,7 +98,7 @@
 
 ### Memory & Federation (E1–E4)
 
-- **Later** ○ E1 memories + the collective library · E2 games inside games · E3 Irwin's people (the WHY)
+- **Later** ○ E1 memories + the collective library · E2 games inside games · E3 operator-authored people (the WHY)
 - **Parallel** ○ E4 friends' agents → the federated city (north star)
 
 ---
@@ -135,8 +135,8 @@ _Live status:_ `GET /api/swarm/workstreams` and `…/workstreams/roadmaps` are u
 
 ## How this stops being a doc and becomes the live board
 
-1. **S4 backend** — a `GET /api/v1/ai/backoffice/roadmaps` (+ epic create/order) that returns Roadmap → Epic → Task. Owner: Joe.
-2. **kooker-web** — evolve `src/pages/Workstreams.jsx` (already renders the graph as bot-swimlanes × lifecycle) to add this **epic-timelanes × phase** view with drill-to-tasks, matching the artifact. Owner: Jack.
+1. **S4 backend** — a `GET /api/v1/ai/backoffice/roadmaps` (+ epic create/order) that returns Roadmap → Epic → Task. Owner: Backend Lead.
+2. **kooker-web** — evolve `src/pages/Workstreams.jsx` (already renders the graph as bot-swimlanes × lifecycle) to add this **epic-timelanes × phase** view with drill-to-tasks, matching the artifact. Owner: Web Lead.
 3. **Declutter** — the 9 "Agree the solution" plan-as-tasks are parked; product epics seed under a `CityLife` roadmap distinct from the `Substrate` roadmap.
 
 ## For agents working a lane

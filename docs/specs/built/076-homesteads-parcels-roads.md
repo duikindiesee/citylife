@@ -1,7 +1,7 @@
 # Spec 076 — Homesteads: large household parcels with house + garden + farm, on a terrain-aware street
 
 - status: built
-- proposed-by: irwin (operator directive) + claude (architect)
+- proposed-by: operator (operator directive) + claude (architect)
 - date: 2026-06-08
 - depends-on: 074 (citizen avatars), 075 (voxel homes — this replaces its lot model)
 - research: `docs/research/2026-06-08-homesteads-roads-parcels.md`

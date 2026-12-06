@@ -1,7 +1,7 @@
 # Spec 085 — Land economy: priced plots + Kook wallets
 
 - status: building
-- proposed-by: irwin (operator directive 2026-06-12: an upfront Kook deposit to purchase land, each
+- proposed-by: operator (operator directive 2026-06-12: an upfront Kook deposit to purchase land, each
   plot priced; ZAR anchor ~25:1) + claude
 - date: 2026-06-12
 - depends-on: 083 (Viw + the build trade), 084 (the estate plots), the in-game ledger (ledger.ts)
@@ -122,7 +122,7 @@ DONE
   FIFO order, dedup within a batch and after sync, stop-on-failure preserves order + resumes,
   transient-vs-4xx retry, no-session = silent queue, a thrown transport never escapes, persistence
   restores the queue + blocks re-posting across instances). 688 green (was 673). tsc clean.
-- LIVE on :5188 against api.kooker.co.za: the two founder deposits POSTed /wallets 200 on boot; a
+- LIVE on :5188 against gateway.example.invalid: the two founder deposits POSTed /wallets 200 on boot; a
   full arrival (Dax) drained deposit -> /wallets 200, then purchase -> /transactions 200 COMMITTED
   (reference citylife:4) and commission -> /transactions 200 COMMITTED, in FIFO order (deposit
   seeds the wallet before the purchase debits it). In-game ledger still conserves to zero; sync

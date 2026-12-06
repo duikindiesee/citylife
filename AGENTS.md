@@ -52,13 +52,11 @@ gone.
 - TypeScript, strict mode. `npm run typecheck` must stay clean.
 - Determinism: all randomness goes through the seeded `RNG`. Tests rely on it.
 - Add engine/governor behaviour with a matching test in `tests/`.
-- Don't introduce React-Three-Fiber/drei unless you deliberately accept the three/fiber/drei version-matrix; the renderer is intentionally plain three.js for now.
+- The active world renderer in `src/colony/render/` uses React Three Fiber (`@react-three/fiber`, `@react-three/drei`) and three.js, while `src/engine/` remains strictly framework-agnostic (no React, three.js, or DOM imports).
 
-## Multi-agent lanes (Claude + Antigravity)
+## Multi-agent lanes (historical `mechanics/dev` context; current flow: `devmain -> main` & `docs/TEAM-LANES.md`)
 
-Two coding agents work this repo on a schedule. Read your lane before touching anything; the full
-Antigravity task queue, acceptance criteria and merge flow live in
-[`docs/agents/ANTIGRAVITY.md`](docs/agents/ANTIGRAVITY.md).
+Current multi-repo alignment work targets `devmain` with `devmain -> main` promotion PRs reviewed by the merge gate, and the active lane ownership doc lives in [`docs/TEAM-LANES.md`](docs/TEAM-LANES.md). Two coding agents historically worked this repo on a schedule; read your lane before touching anything (`docs/agents/ANTIGRAVITY.md` preserves the historical Antigravity queue).
 
 - **Claude** (the operator's session loop) owns branch `mechanics/dev` and the spec-077 core line.
 - **Antigravity** works ONLY the queued AG tasks, each on its own branch

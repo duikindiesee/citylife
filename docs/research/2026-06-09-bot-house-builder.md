@@ -32,7 +32,7 @@ rate — merge instead.
 
 ### Track B — the sandcastle 2D wall-layer signal
 
-The operator other repo (duikland/sandcastle, an AI floor-plan to 3D generator) stores walls as
+The operator other repo (duikindiesee/sandcastle, an AI floor-plan to 3D generator) stores walls as
 start/end segments with thickness plus a reviewed flag, detects rooms as enclosed polygons from wall
 edges, and bills only reviewed walls. Its continuous geometry and arbitrary-angle math are
 overengineered for a tile grid, but three patterns transfer: separate entity (wall) from business
@@ -73,5 +73,5 @@ container.
   (multi-HTML discovery, port 5188).
 - Greedy meshing prior art: 0fps / Mikola Lysenko, Minecraft pre-1.13 face culling, low-poly refs
   Crossy Road and Poly Bridge.
-- duikland/sandcastle: types.ts, services/geometryService.ts, App.tsx, WallAnalysis/ThreeScene/
+- duikindiesee/sandcastle: types.ts, services/geometryService.ts, App.tsx, WallAnalysis/ThreeScene/
   AnalysisPanel/QuotePanel components.

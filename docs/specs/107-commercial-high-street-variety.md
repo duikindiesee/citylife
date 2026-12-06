@@ -1,7 +1,7 @@
 # Spec 107 — Commercial high-street variety
 
 - status: built
-- proposed-by: Irwin / Jack implementation lane
+- proposed-by: the operator / Jack implementation lane
 - date: 2026-06-26
 - depends-on: Spec 079 commercial plots and shops; Joe signage PR #173 reads the same business identities
 

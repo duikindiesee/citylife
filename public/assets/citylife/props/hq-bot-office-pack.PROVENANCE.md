@@ -2,7 +2,7 @@
 
 - **Asset:** `public/assets/citylife/props/hq-bot-office-pack.glb` — thirteen office-module parts (desk, chair, worklist board, task card, status totem, door light, shelf, lamp, plant, liaison desk, routing board, library sign, workbench), for the
   spec-153 Kooker HQ campus interior (`docs/specs/153-kooker-hq-campus-interior.md`).
-- **Authored by:** Fable (visible Claude Code session `claude-fable-review-kooker1`), 2026-07-20.
+- **Authored by:** Fable (visible Claude Code session `<local-authoring-session>`), 2026-07-20.
 - **Generator (single source of truth):** `scripts/generate_hq_bot_office_pack.mjs` — deterministic
   Node script on the in-repo three + GLTFExporter pipeline (PR 352 pattern).
   Re-running reproduces the committed binary byte-for-byte; the structural

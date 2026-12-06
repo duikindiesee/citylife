@@ -55,6 +55,8 @@ Before submitting a change, run:
 
 ```bash
 npm run typecheck
+npm run validate
+npm run public-safety
 npm test
 npm run build
 ```
@@ -66,7 +68,36 @@ npm run build
 | `/`                | Current CityLife world                   |
 | `/builder.html`    | World and asset builder tools            |
 | `/kookerbook.html` | In-world reference experience            |
+| `/ask-kooker.html` | Ask-Kooker Q&A board (`/ask` in nginx)   |
 | `/town.html`       | Legacy town build retained for reference |
+
+## Wave 4 Multiplayer & Shared Services
+
+Wave 4 integrates the browser client (`src/colony/`) with `citylife-server` and the Kooker shared services behind same-origin Vite (`:5188`) and production Nginx (`:80`) proxies:
+
+- **Starter World Gate (`seed-4242`)**: `StarterWorldGate` validates the published `citylife.starter-parcel-manifest/v1` catalogue from `GET /kooker/api/v1/citylife/worlds/seed-4242/starter-catalogue` before mounting `ColonyRuntime`.
+- **Auth & HttpOnly Cookie WS**: `AuthClient` (`citylife.session.v5`, backed by `localStorage["citylife.deviceId"]` with an in-memory fallback when `localStorage` is unavailable) exchanges credentials via `/kooker/api/auth/basic` with `{ appName: "citylife", deviceId }`, renews expired sessions via `/kooker/api/auth/refresh` with `{ refreshToken, deviceId }` (preserving carried `c5cc1488+` `"unknown"`-claim sessions without forced re-login, re-issuing the host-only HttpOnly session cookie via `/api/v1/citylife/auth/cookie`, and failing closed via fenced `logout()` + `/api/v1/citylife/auth/clear` on `401`/`403` with reactive `AuthGate` transition back to `LoginScreen` without a manual page reload), and connects `MultiplayerClient` (`protocolVersion: 2`) over queryless WebSockets (`/api/v1/citylife/ws`, proxied upstream to `/api/v1/citylife/browser-ws`).
+- **Showroom 250 KCO & Wallet**: `ShowroomOverlay` renders the Karoo Motors lineup (`karoo-vonk-11` 250 KCO planned baseline, `karoo-x19-targa`, `karoo-kaap-gt-v8`) using server-quoted prices from `kooker-service-user`, `Idempotency-Key` purchases, and `GET /kooker/api/ledger/me/wallet`.
+- **LedgerSync, Friends & Party Race HUD**: `LedgerSync` (`citylife.ledgersync.queue.v1`) mirrors in-game double-entry ledger moves to `kooker-service-ledger`; `TopbarMenu` (`Friends` tab) and `MultiplayerStatusHUD` manage room invites and `PartyRaceState`; `BuildStamp` surfaces build metadata and diagnostic pose coordinates.
+
+See [`docs/WAVE4-MULTIPLAYER-AND-SHARED-SERVICES.md`](docs/WAVE4-MULTIPLAYER-AND-SHARED-SERVICES.md) for the full contracts, ops runbook, and all 5 UML diagrams.
+
+```mermaid
+flowchart TB
+    SPA["CityLife SPA (AuthGate -> StarterWorldGate seed-4242 -> ColonyApp)"]
+    Vite["Vite Dev :5188 (/api/v1/citylife/*, /ws -> 127.0.0.1:9010)"]
+    Nginx["Nginx Prod :80 BFF (/api/v1/citylife/{auth/cookie,auth/clear,ws})"]
+    GW["Gateway Proxy (/kooker/* -> KOOKER_GATEWAY)"]
+    Srv["citylife-server (local :9010 or upstream /browser-ws)"]
+    Shared["Kooker Services (auth, user, ledger, ai, social)"]
+
+    SPA -->|"Dev: cookie + WS"| Vite
+    SPA -->|"Prod: cookie + queryless WS"| Nginx
+    SPA -->|"Bearer JWT API calls"| GW
+    Vite -->|"Direct proxy to 127.0.0.1:9010"| Srv
+    Nginx -->|"KOOKER_GATEWAY + /browser-ws + Host citylife-ws.internal"| Srv
+    GW --> Shared
+```
 
 ## Architecture at a glance
 
@@ -87,6 +118,16 @@ Do not commit credentials, personal data, private hostnames, runtime state, or p
 examples use reserved identifiers and `.invalid` domains. Local neighbourhood integrations must fail
 closed, use least-privilege capabilities, keep secrets server-side, and expose only the minimum safe
 status required by the console.
+
+## Verification, Environment Enablement & Known Limitations (As-Is)
+
+- **Environment-specific enablement**: `isLocalDevAuthBypass()` (`?skipauth=1` or `VITE_LOCAL_TEST=1`) is strictly confined to local `DEV` builds on loopback/LAN hosts; production and cluster bundles fail closed. Runtime inference mode is configured via `/citylife-runtime.json` (`CITYLIFE_BOT_BACKEND`, `CITYLIFE_MODEL`), and `/kooker/*` proxies to `KOOKER_GATEWAY`. Welcome grants and starter-finance flows depend on server-side configuration and remain disabled when held.
+- **Executed verification evidence (2026-12-05)**:
+  - Client candidate verification (`fix/wave1-citylife-refresh-deviceid`): `tests/auth-client.test.ts` (58/58 passed), `tests/authGateRecovery.test.ts` (2/2 passed), `tests/clientCookieTransportLifecycle.test.ts` (8/8 passed), `npm run typecheck`, `npm run validate`, `npm run public-safety`, and `npm run build` passed.
+  - Pinned pre-candidate DevTwo focused baseline (2026-12-05): `5/11` checks passed overall, with CityLife at `0/4` and Sportifine settlement blocked on `503 LEDGER_UNAVAILABLE` (recorded as summary baseline status; candidate browser/multiplayer acceptance requires the isolated Wave 1 rehearsal and authorized DevTwo rerun).
+  - Earlier November demos and Rover journey runs referenced in historical notes remain dated artifacts and do not substitute for current candidate acceptance.
+- **Known limitations**: Legacy `1.15.0` (`79571259`) refresh tokens whose JWT `deviceId` claim is `null` fail closed (`403 Device ID mismatch`) against strict `kooker-service-auth` validation and recover via fenced sign-out and re-login; showroom purchase requires live `kooker-service-user` quotes and `kooker-service-ledger` availability.
+- **Planned work (not shipped)**: Local neighbourhood console / bot-household linkage ([Spec 167](docs/specs/167-local-neighbourhood-console-and-bot-households.md)) and unshipped phases in [`docs/ROADMAP.md`](docs/ROADMAP.md) are planned work, separate from shipped Wave 4 / Wave 1 candidate behavior.
 
 ## Project status
 

@@ -1,7 +1,7 @@
 # Spec 081 — Ad boards
 
 - status: proposed
-- proposed-by: irwin (operator directive) + claude (architect, commerce + bot-computers design workflow)
+- proposed-by: operator (operator directive) + claude (architect, commerce + bot-computers design workflow)
 - date: 2026-06-10
 - depends-on: 079 (shops, listings, storefront sites); uses the kooker image-generation path
 - siblings: 080 (bot workstations)

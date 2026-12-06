@@ -1,7 +1,7 @@
 # Spec 102 — Commercial Garage Hero GLB
 
 - status: building
-- proposed-by: Irwin / Jack World & Build lane
+- proposed-by: the operator / Jack World & Build lane
 - date: 2026-06-25
 - depends-on: Spec 100, Phase-1 S2 for any future in-world commercial-district placement
 
@@ -63,5 +63,5 @@ This is an art/asset pipeline slice, not an in-world buildable mechanic yet. Fut
   - `commercial_garage_hero_warm_night_emissive`
 - Vitest source-contract test passes and asserts no random/wall-clock or unsafe literal markings.
 - Headless Blender generates the GLB successfully.
-- Blender import/render proof views show the showroom, service bay, pylon, display cars, rooftop emblem, and night glow clearly enough for Irwin review.
+- Blender import/render proof views show the showroom, service bay, pylon, display cars, rooftop emblem, and night glow clearly enough for the operator review.
 - No world placement/runtime commercial-district changes are included before the S2 gate.

@@ -8,7 +8,7 @@ A player logs in (their operator citizen is resolved by displayName), opens the 
 
 ## The three lanes
 
-- **me — Car / Garage spine** (D:/infra/claude2/citylife, port 5191 ONLY): cars, garage, tune/paint, parked car, rally walk, presence, the seeded NPC friend, the one-button meetup flow. Owns `src/colony/car/*`, `src/colony/bot/carPartMarket.ts`, `src/colony/ui/GaragePanel.tsx`, and the rally/car block in `src/colony/runtime.ts`.
+- **me — Car / Garage spine** (<car-lane-worktree>, port 5191 ONLY): cars, garage, tune/paint, parked car, rally walk, presence, the seeded NPC friend, the one-button meetup flow. Owns `src/colony/car/*`, `src/colony/bot/carPartMarket.ts`, `src/colony/ui/GaragePanel.tsx`, and the rally/car block in `src/colony/runtime.ts`.
 - **joe — Player & UI social read**: first-person, nameplates, who-is-here, the night social read. Owns `src/colony/ui/FirstPersonPanel.tsx`, `ColonyApp.tsx`, `colony.css`, the nameplate path in `PlanetRenderer.ts`, `src/colony/bot/firstPersonView.ts`.
 - **jack — World & Build place + classifieds**: the night-hangout venue dressing and the unified Kookerbook classifieds surface. Owns `src/colony/render/venueProps.ts` (NEW), `artifacts.ts`, `artifactSchema.ts`, `commerce/businesses.ts`, `src/colony/social/*`.
 
