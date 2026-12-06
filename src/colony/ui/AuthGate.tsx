@@ -60,18 +60,33 @@ export function AuthGate({ children }: { children: ReactNode }) {
     undefined,
   );
   useEffect(() => {
+    const unsubscribe = auth.subscribe((isAuthed) => {
+      if (!isAuthed) {
+        setAuthed(false);
+        setView("login");
+        setChecking(false);
+        return;
+      }
+      if (!forceLogin) {
+        setAuthed(true);
+        setChecking(false);
+      }
+    });
+
     if (forceLogin) {
       setChecking(false);
-      return;
+      return unsubscribe;
     }
     if (auth.isAuthenticated) {
+      setAuthed(true);
       setChecking(false);
-      return;
+      return unsubscribe;
     }
     auth.tryAutoLogin().then((ok) => {
       if (ok) setAuthed(true);
       setChecking(false);
     });
+    return unsubscribe;
   }, [auth, forceLogin]);
 
   // Local-testing-only auth bypass. The colony mounts WITHOUT login ONLY when ALL of these hold: a DEV

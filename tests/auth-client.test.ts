@@ -8,6 +8,8 @@ import {
   basicAuth,
   canEnterCityBuilder,
   classifyLoginFailure,
+  DEVICE_ID_STORAGE_KEY,
+  getOrCreateDeviceId,
   KOOKER_REFRESH_PATH,
   KOOKER_COOKIE_PATH,
   KOOKER_COOKIE_ALIAS_PATH,
@@ -54,6 +56,51 @@ function fakeJwtWithUserId(
     .replace(/\//g, "_")
     .replace(/=/g, "");
   return `eyJhbGciOiJub25lIn0.${payload}.sig`;
+}
+
+/** Build an unsigned JWT carrying an optional deviceId claim. */
+function fakeJwtWithDeviceId(
+  expEpochMs: number,
+  deviceId: string | null | undefined,
+  email = "player@example.invalid",
+): string {
+  const claims: Record<string, unknown> = {
+    sub: email,
+    userId: "user-1",
+    exp: Math.floor(expEpochMs / 1000),
+  };
+  if (deviceId !== undefined) {
+    claims.deviceId = deviceId;
+  }
+  const payload = btoa(JSON.stringify(claims))
+    .replace(/\+/g, "-")
+    .replace(/\//g, "_")
+    .replace(/=/g, "");
+  return `eyJhbGciOiJub25lIn0.${payload}.sig`;
+}
+
+function createMemoryStorage(): Storage {
+  const store = new Map<string, string>();
+  return {
+    get length() {
+      return store.size;
+    },
+    clear() {
+      store.clear();
+    },
+    getItem(key: string) {
+      return store.get(key) ?? null;
+    },
+    key(index: number) {
+      return Array.from(store.keys())[index] ?? null;
+    },
+    removeItem(key: string) {
+      store.delete(key);
+    },
+    setItem(key: string, value: string) {
+      store.set(key, String(value));
+    },
+  };
 }
 
 function mockFetchOk(token: string, email = "mayor@example.invalid", name = "Mayor") {
@@ -1552,5 +1599,450 @@ describe("AuthClient (BFF cookie and clear session sync)", () => {
     ]);
     expect(events).not.toContain("issue:renewed");
     resetSharedAuthClient();
+  });
+});
+
+describe("AuthClient (Wave 1 browser deviceId binding & refresh compatibility)", () => {
+  it("persists deviceId across login, logout, and subsequent login in localStorage and sessionStorage", async () => {
+    const ls = createMemoryStorage();
+    const ss = createMemoryStorage();
+    vi.stubGlobal("localStorage", ls);
+    vi.stubGlobal("sessionStorage", ss);
+
+    const loginBodies: Array<{ appName?: string; deviceId?: string }> = [];
+    const token = fakeJwt(Date.now() + 3600_000, "player@example.invalid");
+
+    vi.stubGlobal("fetch", async (url: string, init?: RequestInit) => {
+      if (url.includes("/auth/basic")) {
+        loginBodies.push(JSON.parse(String(init?.body ?? "{}")));
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            accessToken: token,
+            refreshToken: "refr-1",
+            user: { name: "Player" },
+          }),
+        };
+      }
+      if (url === KOOKER_COOKIE_PATH || url === KOOKER_CLEAR_PATH) {
+        return { ok: true, status: 200, json: async () => ({}) };
+      }
+      return { ok: false, status: 404, json: async () => ({}) };
+    });
+
+    const a = new AuthClient();
+    const r1 = await a.login("player@example.invalid", "pw");
+    expect(r1).toEqual({ ok: true });
+    expect(loginBodies).toHaveLength(1);
+    expect(loginBodies[0].appName).toBe("citylife");
+    const firstDeviceId = loginBodies[0].deviceId;
+    expect(typeof firstDeviceId).toBe("string");
+    expect(firstDeviceId!.trim().length).toBeGreaterThan(0);
+
+    expect(ls.getItem(DEVICE_ID_STORAGE_KEY)).toBe(firstDeviceId);
+    const savedSession = JSON.parse(ss.getItem("citylife.session.v5")!);
+    expect(savedSession.deviceId).toBe(firstDeviceId);
+
+    // Logout clears sessionStorage but preserves localStorage deviceId
+    await a.logout();
+    expect(ss.getItem("citylife.session.v5")).toBeNull();
+    expect(ls.getItem(DEVICE_ID_STORAGE_KEY)).toBe(firstDeviceId);
+
+    // Subsequent login reuses the exact same browser deviceId
+    await a.login("player@example.invalid", "pw");
+    expect(loginBodies).toHaveLength(2);
+    expect(loginBodies[1].deviceId).toBe(firstDeviceId);
+  });
+
+  it("falls back safely when localStorage is unavailable in Node", async () => {
+    vi.stubGlobal("localStorage", {
+      getItem: () => {
+        throw new Error("localStorage unavailable");
+      },
+      setItem: () => {
+        throw new Error("localStorage unavailable");
+      },
+      removeItem: () => {
+        throw new Error("localStorage unavailable");
+      },
+      clear: () => {
+        throw new Error("localStorage unavailable");
+      },
+    });
+    const ss = createMemoryStorage();
+    vi.stubGlobal("sessionStorage", ss);
+
+    let now = 1_000_000_000;
+    const token1 = fakeJwt(now + 1000, "node@example.invalid");
+    const token2 = fakeJwt(now + 3600_000, "node@example.invalid");
+    let loginDeviceId: string | undefined;
+    let refreshDeviceId: string | undefined;
+
+    vi.stubGlobal("fetch", async (url: string, init?: RequestInit) => {
+      if (url.includes("/auth/basic")) {
+        const body = JSON.parse(String(init?.body ?? "{}"));
+        loginDeviceId = body.deviceId;
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            accessToken: token1,
+            refreshToken: "refr-node",
+            user: { name: "NodeUser" },
+          }),
+        };
+      }
+      if (url === KOOKER_REFRESH_PATH) {
+        const body = JSON.parse(String(init?.body ?? "{}"));
+        refreshDeviceId = body.deviceId;
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({ accessToken: token2, refreshToken: "refr-node-2" }),
+        };
+      }
+      if (url === KOOKER_COOKIE_PATH) {
+        return { ok: true, status: 200, json: async () => ({}) };
+      }
+      return { ok: false, status: 404, json: async () => ({}) };
+    });
+
+    const a = new AuthClient({ now: () => now });
+    const res = await a.login("node@example.invalid", "pw");
+    expect(res).toEqual({ ok: true });
+    expect(typeof loginDeviceId).toBe("string");
+    expect(loginDeviceId!.length).toBeGreaterThan(0);
+
+    now += 120_000;
+    const renewed = await a.getValidToken();
+    expect(renewed).toBe(token2);
+    expect(refreshDeviceId).toBe(loginDeviceId);
+  });
+
+  it("carries deviceId across page reload, sends it on refresh, preserves it on OperatorSession, syncs clients, and re-issues BFF cookie", async () => {
+    const ls = createMemoryStorage();
+    const ss = createMemoryStorage();
+    vi.stubGlobal("localStorage", ls);
+    vi.stubGlobal("sessionStorage", ss);
+
+    let now = 1_000_000_000;
+    const expectedDeviceId = getOrCreateDeviceId();
+    const initialAccess = fakeJwtWithDeviceId(now + 1000, expectedDeviceId, "reload@example.invalid");
+    const initialRefresh = fakeJwtWithDeviceId(now + 86_400_000, expectedDeviceId, "reload@example.invalid");
+    const renewedAccess = fakeJwtWithDeviceId(now + 3600_000, expectedDeviceId, "reload@example.invalid");
+    const renewedRefresh = fakeJwtWithDeviceId(now + 86_400_000, expectedDeviceId, "reload@example.invalid");
+
+    const refreshBodies: Array<{ refreshToken?: string; deviceId?: string }> = [];
+    const cookieIssuedTokens: string[] = [];
+
+    vi.stubGlobal("fetch", async (url: string, init?: RequestInit) => {
+      if (url.includes("/auth/basic")) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            accessToken: initialAccess,
+            refreshToken: initialRefresh,
+            user: { name: "ReloadPlayer" },
+          }),
+        };
+      }
+      if (url === KOOKER_REFRESH_PATH) {
+        refreshBodies.push(JSON.parse(String(init?.body ?? "{}")));
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            accessToken: renewedAccess,
+            refreshToken: renewedRefresh,
+          }),
+        };
+      }
+      if (url === KOOKER_COOKIE_PATH) {
+        const auth = (init?.headers as Record<string, string>)?.Authorization ?? "";
+        cookieIssuedTokens.push(auth.replace("Bearer ", ""));
+        return { ok: true, status: 200, json: async () => ({}) };
+      }
+      return { ok: false, status: 404, json: async () => ({}) };
+    });
+
+    const preReloadClient = new AuthClient({ now: () => now });
+    await preReloadClient.login("reload@example.invalid", "pw");
+    preReloadClient.dispose();
+    expect(cookieIssuedTokens).toEqual([initialAccess]);
+
+    // Simulate page reload + a second active AuthClient instance
+    now += 120_000; // access token expired
+    const reloadedClient = new AuthClient({ now: () => now });
+    const siblingClient = new AuthClient({ now: () => now });
+    expect(reloadedClient.isAuthenticated).toBe(true);
+
+    const tok = await reloadedClient.getValidToken();
+    expect(tok).toBe(renewedAccess);
+    expect(refreshBodies).toEqual([
+      { refreshToken: initialRefresh, deviceId: expectedDeviceId },
+    ]);
+
+    const updatedSession = JSON.parse(ss.getItem("citylife.session.v5")!);
+    expect(updatedSession.deviceId).toBe(expectedDeviceId);
+    expect(updatedSession.token).toBe(renewedAccess);
+    expect(updatedSession.refreshToken).toBe(renewedRefresh);
+
+    // Sibling client synchronized with renewed token and deviceId
+    expect(siblingClient.authHeader()).toEqual({ Authorization: `Bearer ${renewedAccess}` });
+    // Cookie re-issued with renewed access token
+    expect(cookieIssuedTokens).toEqual([initialAccess, renewedAccess]);
+
+    reloadedClient.dispose();
+    siblingClient.dispose();
+  });
+
+  it("carries pre-upgrade c5cc1488+ sessions with deviceId 'unknown' without forced re-login", async () => {
+    const ls = createMemoryStorage();
+    const ss = createMemoryStorage();
+    ls.setItem(DEVICE_ID_STORAGE_KEY, "browser-uuid-99");
+    vi.stubGlobal("localStorage", ls);
+    vi.stubGlobal("sessionStorage", ss);
+
+    const now = 1_000_000_000;
+    const expiredAccess = fakeJwtWithDeviceId(now - 5000, "unknown", "legacy@example.invalid");
+    const preUpgradeRefresh = fakeJwtWithDeviceId(now + 86_400_000, "unknown", "legacy@example.invalid");
+    const renewedAccess = fakeJwtWithDeviceId(now + 3600_000, "unknown", "legacy@example.invalid");
+    const renewedRefresh = fakeJwtWithDeviceId(now + 86_400_000, "unknown", "legacy@example.invalid");
+
+    // Pre-upgrade sessionStorage entry has no deviceId field
+    ss.setItem(
+      "citylife.session.v5",
+      JSON.stringify({
+        token: expiredAccess,
+        refreshToken: preUpgradeRefresh,
+        expiresAt: now - 5000,
+        operator: {
+          id: "LegacyPlayer",
+          userId: "user-1",
+          scopes: ["newcomer:read"],
+          roles: ["CITYLIFE_PLAYER"],
+        },
+      }),
+    );
+
+    const refreshBodies: Array<{ refreshToken?: string; deviceId?: string }> = [];
+    const cookieTokens: string[] = [];
+
+    vi.stubGlobal("fetch", async (url: string, init?: RequestInit) => {
+      if (url === KOOKER_REFRESH_PATH) {
+        refreshBodies.push(JSON.parse(String(init?.body ?? "{}")));
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({ accessToken: renewedAccess, refreshToken: renewedRefresh }),
+        };
+      }
+      if (url === KOOKER_COOKIE_PATH) {
+        const auth = (init?.headers as Record<string, string>)?.Authorization ?? "";
+        cookieTokens.push(auth.replace("Bearer ", ""));
+        return { ok: true, status: 200, json: async () => ({}) };
+      }
+      return { ok: false, status: 404, json: async () => ({}) };
+    });
+
+    const client = new AuthClient({ now: () => now });
+    expect(client.isAuthenticated).toBe(true);
+
+    const tok = await client.getValidToken();
+    expect(tok).toBe(renewedAccess);
+    expect(refreshBodies).toEqual([
+      { refreshToken: preUpgradeRefresh, deviceId: "unknown" },
+    ]);
+    expect(cookieTokens).toEqual([renewedAccess]);
+
+    const updatedSession = JSON.parse(ss.getItem("citylife.session.v5")!);
+    expect(updatedSession.deviceId).toBe("unknown");
+    expect(client.isAuthenticated).toBe(true);
+    client.dispose();
+  });
+
+  it("carries pre-upgrade session without session deviceId using token deviceId claim", async () => {
+    const ls = createMemoryStorage();
+    const ss = createMemoryStorage();
+    ls.setItem(DEVICE_ID_STORAGE_KEY, "new-browser-id");
+    vi.stubGlobal("localStorage", ls);
+    vi.stubGlobal("sessionStorage", ss);
+
+    const now = 1_000_000_000;
+    const expiredAccess = fakeJwtWithDeviceId(now - 5000, "bound-device-42", "carried@example.invalid");
+    const carriedRefresh = fakeJwtWithDeviceId(now + 86_400_000, "bound-device-42", "carried@example.invalid");
+    const renewedAccess = fakeJwtWithDeviceId(now + 3600_000, "bound-device-42", "carried@example.invalid");
+
+    ss.setItem(
+      "citylife.session.v5",
+      JSON.stringify({
+        token: expiredAccess,
+        refreshToken: carriedRefresh,
+        expiresAt: now - 5000,
+        operator: {
+          id: "CarriedPlayer",
+          userId: "user-1",
+          scopes: ["newcomer:read"],
+          roles: ["CITYLIFE_PLAYER"],
+        },
+      }),
+    );
+
+    const refreshBodies: Array<{ refreshToken?: string; deviceId?: string }> = [];
+    vi.stubGlobal("fetch", async (url: string, init?: RequestInit) => {
+      if (url === KOOKER_REFRESH_PATH) {
+        refreshBodies.push(JSON.parse(String(init?.body ?? "{}")));
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({ accessToken: renewedAccess, refreshToken: carriedRefresh }),
+        };
+      }
+      if (url === KOOKER_COOKIE_PATH) {
+        return { ok: true, status: 200, json: async () => ({}) };
+      }
+      return { ok: false, status: 404, json: async () => ({}) };
+    });
+
+    const client = new AuthClient({ now: () => now });
+    const tok = await client.getValidToken();
+    expect(tok).toBe(renewedAccess);
+    expect(refreshBodies).toEqual([
+      { refreshToken: carriedRefresh, deviceId: "bound-device-42" },
+    ]);
+    client.dispose();
+  });
+
+  it("triggers fenced logout and BFF cookie clear on 401 and 403 refresh rejection (e.g. legacy null-claim mismatch)", async () => {
+    for (const status of [401, 403] as const) {
+      const ls = createMemoryStorage();
+      const ss = createMemoryStorage();
+      ls.setItem(DEVICE_ID_STORAGE_KEY, "browser-device-1");
+      vi.stubGlobal("localStorage", ls);
+      vi.stubGlobal("sessionStorage", ss);
+
+      const now = 1_000_000_000;
+      const expiredAccess = fakeJwtWithDeviceId(now - 5000, null, "legacy115@example.invalid");
+      const legacyRefresh = fakeJwtWithDeviceId(now + 86_400_000, null, "legacy115@example.invalid");
+
+      ss.setItem(
+        "citylife.session.v5",
+        JSON.stringify({
+          token: expiredAccess,
+          refreshToken: legacyRefresh,
+          expiresAt: now - 5000,
+          operator: {
+            id: "Legacy115",
+            userId: "user-1",
+            scopes: ["newcomer:read"],
+            roles: ["CITYLIFE_PLAYER"],
+          },
+        }),
+      );
+
+      const clearCalls: Array<{ url: string; credentials?: RequestCredentials }> = [];
+      const refreshBodies: Array<{ refreshToken?: string; deviceId?: string }> = [];
+
+      vi.stubGlobal("fetch", async (url: string, init?: RequestInit) => {
+        if (url === KOOKER_REFRESH_PATH) {
+          refreshBodies.push(JSON.parse(String(init?.body ?? "{}")));
+          return {
+            ok: false,
+            status,
+            json: async () => ({ message: status === 403 ? "Device ID mismatch" : "Invalid refresh token" }),
+          };
+        }
+        if (url === KOOKER_CLEAR_PATH) {
+          clearCalls.push({ url, credentials: init?.credentials });
+          return { ok: true, status: 200, json: async () => ({}) };
+        }
+        return { ok: false, status: 404, json: async () => ({}) };
+      });
+
+      const client = new AuthClient({ now: () => now });
+      const sibling = new AuthClient({ now: () => now });
+      expect(client.isAuthenticated).toBe(true);
+      expect(sibling.isAuthenticated).toBe(true);
+
+      const tok = await client.getValidToken();
+      expect(tok).toBeNull();
+      expect(refreshBodies).toEqual([
+        { refreshToken: legacyRefresh, deviceId: "browser-device-1" },
+      ]);
+      expect(client.isAuthenticated).toBe(false);
+      expect(client.operator).toBeNull();
+      expect(sibling.isAuthenticated).toBe(false);
+      expect(ss.getItem("citylife.session.v5")).toBeNull();
+      expect(ls.getItem(DEVICE_ID_STORAGE_KEY)).toBe("browser-device-1");
+      expect(clearCalls).toEqual([{ url: KOOKER_CLEAR_PATH, credentials: "same-origin" }]);
+
+      client.dispose();
+      sibling.dispose();
+    }
+  });
+
+  it("notifies subscribe() listeners on login and 401/403 refresh invalidation while preserving deviceId", async () => {
+    for (const status of [401, 403] as const) {
+      const ls = createMemoryStorage();
+      const ss = createMemoryStorage();
+      vi.stubGlobal("localStorage", ls);
+      vi.stubGlobal("sessionStorage", ss);
+
+      let now = 1_000_000_000;
+      const access = fakeJwtWithDeviceId(now + 1000, "dev-sub", "sub@example.invalid");
+      const refresh = fakeJwtWithDeviceId(now + 86_400_000, "dev-sub", "sub@example.invalid");
+
+      vi.stubGlobal("fetch", async (url: string) => {
+        if (url.includes("/auth/basic")) {
+          return {
+            ok: true,
+            status: 200,
+            json: async () => ({
+              accessToken: access,
+              refreshToken: refresh,
+              user: { name: "Subscriber" },
+            }),
+          };
+        }
+        if (url === KOOKER_REFRESH_PATH) {
+          return {
+            ok: false,
+            status,
+            json: async () => ({ message: "rejected" }),
+          };
+        }
+        if (url === KOOKER_COOKIE_PATH || url === KOOKER_CLEAR_PATH) {
+          return { ok: true, status: 200, json: async () => ({}) };
+        }
+        return { ok: false, status: 404, json: async () => ({}) };
+      });
+
+      const client = new AuthClient({ now: () => now });
+      const events: boolean[] = [];
+      const unsubscribe = client.subscribe((authed) => {
+        events.push(authed);
+      });
+
+      await client.login("sub@example.invalid", "pw");
+      const savedDeviceId = ls.getItem(DEVICE_ID_STORAGE_KEY);
+      expect(savedDeviceId).toBeTruthy();
+      expect(events).toEqual([true]);
+
+      now += 120_000;
+      const tok = await client.getValidToken();
+      expect(tok).toBeNull();
+      expect(events).toEqual([true, false]);
+      expect(ls.getItem(DEVICE_ID_STORAGE_KEY)).toBe(savedDeviceId);
+      expect(ss.getItem("citylife.session.v5")).toBeNull();
+
+      unsubscribe();
+      await client.login("sub@example.invalid", "pw");
+      // No further events after unsubscribe
+      expect(events).toEqual([true, false]);
+
+      client.dispose();
+    }
   });
 });

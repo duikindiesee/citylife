@@ -1,5 +1,7 @@
 # CityLife — operator demo runbook
 
+> **Dated historical artifact (Slice 11 dev-only note):** `VITE_CITYLIFE_PAT` is retired in Wave 4 and production builds. Current builds authenticate inference directly with the signed-in player's session JWT per [`DEPLOY.md`](DEPLOY.md) and [`WAVE4-MULTIPLAYER-AND-SHARED-SERVICES.md`](WAVE4-MULTIPLAYER-AND-SHARED-SERVICES.md).
+
 How to run CityLife and capture the **true bot response** demo (plan Slice 11).
 
 ## 1. Log in

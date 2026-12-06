@@ -50,10 +50,10 @@ The root application mounts in `src/colony/main.tsx`:
 
 ### 2.1 `AuthClient` (`src/colony/authClient.ts`) & `AuthGate` (`src/colony/ui/AuthGate.tsx`)
 
-`AuthClient` persists session state in `sessionStorage` under `STORAGE_KEY = "citylife.session.v5"` with an 8-hour fallback lifetime (`SESSION_MS`) and a 60-second pre-expiry refresh window (`REFRESH_SKEW_MS = 60_000`) for `APP_NAME = "citylife"`.
+`AuthClient` persists session state in `sessionStorage` under `STORAGE_KEY = "citylife.session.v5"` (including optional `deviceId` for browser device binding, backed by stable `localStorage["citylife.deviceId"]` with an in-memory fallback when `localStorage` is unavailable) with an 8-hour fallback lifetime (`SESSION_MS`) and a 60-second pre-expiry refresh window (`REFRESH_SKEW_MS = 60_000`) for `APP_NAME = "citylife"`.
 
-- **Basic Login:** `POST /kooker/api/auth/basic` with `Authorization: Basic ...` and JSON body `{ appName: "citylife" }`. Inactive-account `403` responses are classified by `classifyLoginFailure` (`ACCOUNT_REVOKED`, `ACCOUNT_PENDING_REVIEW`, `ACCOUNT_PENDING_CODE_ISSUED`, `ACCOUNT_DISABLED`).
-- **Token Refresh:** `POST /kooker/api/auth/refresh` with `{ refreshToken }`.
+- **Basic Login:** `POST /kooker/api/auth/basic` with `Authorization: Basic ...` and JSON body `{ appName: "citylife", deviceId }` (establishing `deviceId = getOrCreateDeviceId()` and persisting it on `OperatorSession` across page reloads). Inactive-account `403` responses are classified by `classifyLoginFailure` (`ACCOUNT_REVOKED`, `ACCOUNT_PENDING_REVIEW`, `ACCOUNT_PENDING_CODE_ISSUED`, `ACCOUNT_DISABLED`).
+- **Token Refresh:** `POST /kooker/api/auth/refresh` with `{ refreshToken, deviceId }`. Resolves `deviceId` from the refresh JWT's `deviceId` claim when it equals `"unknown"` (or when the restored `OperatorSession` lacks `deviceId` and the token carries a non-blank `deviceId` claim, preserving carried pre-upgrade sessions without forced re-login), and otherwise uses `session.deviceId || getOrCreateDeviceId()`. Preserves `deviceId` on the updated `OperatorSession`, synchronizes active `AuthClient` instances, and re-issues the BFF HttpOnly cookie via `issueCookieSession(data.accessToken)`. On `401`/`403` refresh rejection (including legacy null-`deviceId`-claim refresh tokens failing strict server binding checks), triggers fenced `logout()` + `clearCookieSession()` for observable safe recovery while keeping `localStorage["citylife.deviceId"]` intact; `AuthGate` subscribes to `AuthClient.subscribe(...)` so mounted pages transition immediately back to `LoginScreen` without requiring a manual page reload (preserving `?login=1` `forceLogin` display until explicit sign-in).
 - **HttpOnly Cookie Issuance (BFF):** Immediately after login (and before authenticated WebSocket connections), `issueCookieSession()` sends `POST /api/v1/citylife/auth/cookie` (falling back to `/kooker/api/v1/citylife/auth/cookie` on `404`) with `Authorization: Bearer <token>` and `credentials: "same-origin"`. Operations serialize through `cookieOpChain` / `globalCookieOpChain` and are fenced by `sessionGeneration` + `AbortController` so rapid login/logout transitions cannot leave stale cookies active.
 - **HttpOnly Cookie Clear:** `logout()` invalidates all active `AuthClient` instances and posts `POST /api/v1/citylife/auth/clear` (fallback `/kooker/api/v1/citylife/auth/clear` on `404`) with `credentials: "same-origin"` and a 5-second abort timeout.
 
@@ -61,6 +61,16 @@ The root application mounts in `src/colony/main.tsx`:
 
 - **Roles:** `isCityLifeAdmin` requires `ADMIN`, `KOOKER_ADMIN`, or `CITYLIFE_ADMIN`. `isCityLifeModerator` checks `CITYLIFE_MODERATOR || isCityLifeAdmin`. `isCityLifePlayer` is `!isCityLifeAdmin` (fails closed to the restricted player view for all non-admin roles). `canEnterCityBuilder` permits `isCityLifeAdmin || operator === null`.
 - **Local Dev Bypass (`src/colony/devAuthBypass.ts`):** `isLocalDevAuthBypass()` returns `true` **only** when `import.meta.env.DEV === true`, the host is loopback or LAN, and either `VITE_LOCAL_TEST` (`1`/`true`) or `?skipauth=1` is set. Production builds (`DEV === false`) always fail closed.
+
+### 2.3 Verification Status, Environment Enablement & Known Limitations (As-Is)
+
+- **Environment-specific enablement:** Production Nginx bundles (`DEV === false`) disable local dev auth bypass, read bot backend metadata from `/citylife-runtime.json`, and proxy `/kooker/*` to `KOOKER_GATEWAY`. Starter journey eligibility (`new-player-journey-v1`), showroom offers, and ledger settlement are server-controlled; welcome-grant/finance flows remain disabled when held server-side.
+- **Executed test evidence (2026-12-05):**
+  - Client candidate verification: `tests/auth-client.test.ts` (`58/58`), `tests/authGateRecovery.test.ts` (`2/2`), `tests/clientCookieTransportLifecycle.test.ts` (`8/8`), `npm run typecheck`, `npm run validate`, `npm run public-safety`, and `npm run build` passed.
+  - Pinned pre-candidate DevTwo focused baseline (2026-12-05): `5/11` checks passed overall, with CityLife at `0/4` and Sportifine settlement returning `503 LEDGER_UNAVAILABLE` (summary counts only; candidate multiplayer/browser continuity awaits isolated Wave 1 rehearsal and authorized DevTwo candidate rerun).
+  - Earlier November demos and Rover baseline runs in historical notes are preserved strictly as dated artifacts rather than current candidate proof.
+- **Known limitations:** Pre-`c5cc1488` (`1.15.0` / `79571259`) refresh tokens carrying `deviceId: null` fail closed (`403 Device ID mismatch`) under strict `kooker-service-auth` validation and trigger fenced `logout()` + `clearCookieSession()` so the user re-authenticates once with a bound `deviceId`. Showroom purchase remains blocked whenever `kooker-service-ledger` returns `503 LEDGER_UNAVAILABLE`.
+- **Planned work (not shipped):** Local neighbourhood console / bot-household linkage (`Spec 167`) and unshipped roadmap phases remain planned work and are not active in the current Wave 4 / Wave 1 candidate build.
 
 ---
 
@@ -246,7 +256,7 @@ sequenceDiagram
     participant CityLifeSrv as citylife-server
 
     Player->>SPA: Sign in with email & password
-    SPA->>Proxy: POST /kooker/api/auth/basic (Basic Auth, appName citylife)
+    SPA->>Proxy: POST /kooker/api/auth/basic (Basic Auth, appName citylife, deviceId)
     Proxy->>AuthSvc: Forward Basic Auth
     AuthSvc-->>SPA: 200 OK (accessToken JWT, refreshToken, user)
     SPA->>Proxy: POST /api/v1/citylife/auth/cookie (Bearer JWT, same-origin)
@@ -324,6 +334,7 @@ classDiagram
     class OperatorSession {
         +string token
         +string refreshToken
+        +string deviceId
         +number expiresAt
         +string id
         +string userId
